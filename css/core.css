@@ -12,6 +12,7 @@
   --sidebar-width: 260px;
   --header-height: 64px;
   --container-width: 1200px;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
   
   /* Colors - Modern palette */
   --white: #f8f8f8;
@@ -74,6 +75,7 @@
   /* Font sizes */
   --text-xs: 0.75rem;    /* 12px */
   --text-sm: 0.875rem;   /* 14px */
+  --text-ui: 0.9375rem;  /* 15px: sidebar links, leaderboard values */
   --text-base: 1rem;     /* 16px */
   --text-md: 1.125rem;   /* 18px */
   --text-lg: 1.25rem;    /* 20px */
@@ -168,13 +170,13 @@ h1 {
 }
 
 h2 { 
-  font-size: var(--text-2xl); 
+  font-size: var(--text-xl); 
   letter-spacing: -0.015em;
 }
 
-h3 { font-size: var(--text-xl); }
-h4 { font-size: var(--text-lg); }
-h5 { font-size: var(--text-md); }
+h3 { font-size: var(--text-lg); }
+h4 { font-size: var(--text-md); }
+h5 { font-size: var(--text-base); }
 h6 { font-size: var(--text-base); }
 
 p {
@@ -206,7 +208,7 @@ code, pre {
 .dark-mode code, 
 .dark-mode pre {
   background-color: var(--gray-800);
-  border: 1.5px solid var(--gray-700);
+  border: 1px solid var(--gray-700);
 }
 
 code {

@@ -1,18 +1,5 @@
 /* Header logo and paper link styles */
-.header-logo-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-left: auto;
-  margin-right: auto;
-}
 
-.header-logo-small {
-  width: 75px;
-  height: 75px;
-  vertical-align: middle;
-  display: inline-block;
-}
 
 .paper-link {
   color: white;
@@ -20,7 +7,7 @@
   text-decoration: none;
   padding: 0.25rem 0.75rem;
   border-radius: var(--radius-sm);
-  border: 1.5px solid white;
+  border: 1px solid white;
   transition: all var(--transition-fast);
   background-color: var(--color-header);
 }
@@ -53,7 +40,7 @@
 .leaderboard-tab-list {
   display: flex;
   gap: 0.5rem;
-  border-bottom: 1.5px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
   padding-bottom: 0.25rem;
 }
 
@@ -206,7 +193,7 @@
   }
 
   .institution-logos p {
-    font-size: 0.95rem;
+    font-size: var(--text-sm);
   }
 }
 
@@ -247,11 +234,11 @@
   }
 
   .institution-logos h3 {
-    font-size: 1.1rem;
+    font-size: var(--text-md);
   }
 
   .institution-logos p {
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
   }
 }
 
@@ -278,7 +265,7 @@
 
 .institution-logos h3 {
   margin-bottom: 1.5rem;
-  font-size: 1.25rem;
+  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
 }
 
@@ -347,13 +334,12 @@
 }
 
 .contact-container p {
-    font-size: 1.1rem;
+    font-size: var(--text-md);
     margin-bottom: 1.5rem;
     line-height: 1.6;
 }
 
 .contact-container a {
-    color: inherit;
     text-decoration: none;
     font-weight: bold;
 }
@@ -413,7 +399,7 @@
 }
 
 .news-date {
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -468,4 +454,57 @@
   .news-text {
     grid-column: 2;
   }
+}
+
+/* Figures and tables on text pages */
+.figure-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.figure-half {
+  width: 50%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.table-narrow {
+  width: 70%;
+}
+
+.table-short {
+  max-height: 30vh;
+}
+
+.table th.col-group {
+  border-left: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+}
+
+@media (max-width: 768px) {
+  .figure-half,
+  .table-narrow {
+    width: 100%;
+  }
+}
+
+/* Blog list and posts */
+.post-list-item {
+  margin-bottom: 1.25rem;
+}
+
+.post-list-meta {
+  margin: 0.125rem 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.post-list-description {
+  margin: 0.25rem 0 0;
+}
+
+.post-end {
+  margin-top: 3rem;
 }
