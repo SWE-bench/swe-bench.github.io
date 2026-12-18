@@ -361,22 +361,9 @@
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Benchmark note cards (below the table)
-   --------------------------------------------------------------------------- */
-
-/* The old panel chrome is gone: the cards carry their own borders now */
+/* Extra breathing room between the table and the notes that follow it */
 .leaderboard-notes {
-  background-color: transparent;
-  border: none;
-  padding: 0;
-  /* extra breathing room between the table and the notes that follow it */
   margin: 2.5rem 0 1.5rem 0;
-}
-
-.dark-mode .leaderboard-notes {
-  background-color: transparent;
-  border: none;
 }
 
 .benchmark-cards {
@@ -512,7 +499,6 @@
   color: var(--color-text-secondary);
 }
 
-/* Reasoning effort, shown next to the model it belongs to */
 /* Reasoning effort reads as a qualifier on the model, not a separate label */
 #leaderboard-container .model-effort {
   font-size: 0.875rem;

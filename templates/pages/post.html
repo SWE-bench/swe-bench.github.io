@@ -10,7 +10,7 @@
     <header class="page-header">
         <div class="container">
             <h1>{{ post.title }}</h1>
-            <p style="color: var(--gray);">
+            <p class="post-meta">
                 {% if post.date %}{{ post.date }}{% endif %}
                 {% if post.authors %} &bull; by {{ post.authors }}{% endif %}
                 {% if post.categories %} &bull; {{ post.categories }}{% endif %}

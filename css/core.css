@@ -11,11 +11,9 @@
   /* Layout */
   --sidebar-width: 260px;
   --header-height: 64px;
-  --content-padding: 2rem;
   --container-width: 1200px;
   
   /* Colors - Modern palette */
-  --black: #000000;
   --white: #f8f8f8;
   --gray-50: #f9fafb;
   --gray-100: #f3f4f6;
@@ -36,23 +34,11 @@
   --blue-500: #3b82f6;
   --blue-600: #2563eb;
   --blue-700: #1d4ed8;
-  --blue-800: #1e40af;
-  --blue-900: #1e3a8a;
   
   --green-50: #ecfdf5;
   --green-100: #d1fae5;
   --green-500: #10b981;
   --green-600: #059669;
-  
-  --red-50: #fef2f2;
-  --red-100: #fee2e2;
-  --red-500: #ef4444;
-  --red-600: #dc2626;
-  
-  --yellow-50: #fffbeb;
-  --yellow-100: #fef3c7;
-  --yellow-500: #f59e0b;
-  --yellow-600: #d97706;
   
   /* Semantic colors */
   --color-background: var(--white);
@@ -69,13 +55,6 @@
   --color-accent: var(--blue-600);
   --color-accent-light: var(--blue-50);
   --color-accent-dark: var(--blue-700);
-  --color-success: var(--green-500);
-  --color-success-light: var(--green-50);
-  --color-danger: var(--red-500);
-  --color-danger-light: var(--red-50);
-  --color-warning: var(--yellow-500);
-  --color-warning-light: var(--yellow-50);
-  --color-sweagent: #fff7ec;
   
   /* Table colors */
   --table-header-bg: var(--gray-100);
@@ -91,9 +70,6 @@
   --size-sm: 0.5rem;    /* 8px */
   --size-md: 1rem;      /* 16px */
   --size-lg: 1.5rem;    /* 24px */
-  --size-xl: 2rem;      /* 32px */
-  --size-2xl: 2.5rem;   /* 40px */
-  --size-3xl: 3rem;     /* 48px */
   
   /* Font sizes */
   --text-xs: 0.75rem;    /* 12px */
@@ -111,7 +87,6 @@
   --leading-relaxed: 1.75;
   
   /* Font weights */
-  --weight-normal: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
@@ -132,17 +107,13 @@
   /* Transitions */
   --transition-fast: 0.1s ease;
   --transition-normal: 0.2s ease;
-  --transition-slow: 0.3s ease;
   
   /* Z-index scale */
   --z-dropdown: 50;
-  --z-sticky: 80;
   --z-fixed: 90;
   --z-sidebar: 96;
   --z-overlay: 95;
   --z-modal: 1000;
-  --z-popover: 1020;
-  --z-tooltip: 1030;
 }
 
 /* Dark mode colors */
@@ -156,10 +127,6 @@
   --color-link: var(--blue-400);
   --color-link-hover: var(--blue-300);
   --color-accent-light: rgba(59, 130, 246, 0.15);
-  --color-success-light: rgba(16, 185, 129, 0.1);
-  --color-danger-light: rgba(239, 68, 68, 0.1);
-  --color-warning-light: rgba(245, 158, 11, 0.1);
-  --color-sweagent: rgba(255, 247, 236, 0.05);
   
   /* Dark mode sidebar specific colors */
   --color-sidebar: var(--gray-800);
@@ -232,9 +199,7 @@ img {
 
 code, pre {
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
   background-color: var(--gray-100);
-  border-radius: var(--radius-sm);
   transition: background-color 0.3s ease;
 }
 
@@ -245,21 +210,22 @@ code, pre {
 }
 
 code {
+  font-size: 0.9em;
   padding: 0.2em 0.4em;
+  border-radius: var(--radius-sm);
 }
 
 pre {
-  padding: var(--size-md);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  padding: 1.25rem;
   overflow-x: auto;
   margin: 0 0 var(--size-md) 0;
+  border-radius: var(--radius-md);
 }
 
 /* Media queries for responsive base */
 @media (max-width: 576px) {
-  :root {
-    --content-padding: 16px;
-  }
-  
   html {
     font-size: 15px;
   }

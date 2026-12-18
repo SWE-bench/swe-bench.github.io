@@ -1,65 +1,38 @@
-# SWE-bench CSS Architecture
+# SWE-bench CSS
 
-This CSS architecture follows a simplified component-based approach with a focus on maintainability and reusability.
-
-## Structure
+All styles load through `main.css`, which imports the files below in order.
+Later files win ties, so keep that order in mind when overriding.
 
 ```
 css/
-|
-|– core.css                 # Core styles (variables, fonts, typography, base)
-|– layout.css               # Layout components (grid, containers, spacing)
-|– components.css           # UI components (buttons, forms, tables, cards)
-|– pages.css                # Page-specific styles
-|– utilities.css            # Utility classes
-|– vendors/                 # Third-party CSS
-|   |– normalize.css        # Normalize.css (reset)
-|
-|– dmsans/                  # DM Sans font files
-|
-`– main.css                 # Primary CSS file that imports all modules
+|– main.css          # Entry point: @imports everything below
+|– core.css          # normalize + DM Sans, design tokens (:root), dark-mode tokens, base elements
+|– layout.css        # Container, page header, sidebar, mobile header, footer
+|– components.css    # Tables, buttons, citations, copy buttons, theme-toggle icon
+|– pages.css         # Page-specific styles (tabs, news timeline, contact, Lite images, ...)
+|– admonitions.css   # Blog post admonitions and tables (Markdown output)
+|– utilities.css     # Small set of utility classes actually used by the templates/JS
+|– leaderboard.css   # Leaderboard table, filters, benchmark cards
+|– viewer.css        # Results viewer page
+|– vendors/          # normalize.css
+`– dmsans/           # DM Sans font files
 ```
 
-## Usage
+## Design tokens
 
-All styles are imported through the main.css file. Individual CSS files are modular and focus on a specific category of styles.
+Defined in `core.css` under `:root` (light) and `.dark-mode` (dark overrides):
+colors, font sizes (`--text-*`), spacing (`--size-*`), radii, shadows,
+transitions and z-index. Prefer these over raw values.
 
-## Design Tokens
+## Utilities
 
-Global design tokens are defined in the core.css file, including:
+Only utilities that are used are kept: `d-flex`, `flex-wrap`, `align-center`,
+`m-0`, `mt-2`, `mb-0`/`mb-2`/`mb-3`, `pt-2`, `text-center`, `text-right`,
+`fw-medium`, `font-mono`, `text-muted`, `border-top`, plus `display-none` /
+`display-block`, which JavaScript toggles. Add new ones as needed rather than
+pre-defining a full scale.
 
-- Colors
-- Typography
-- Spacing
-- Border radius
-- Shadows
-- Z-index
-- Animations/transitions
+## Breakpoints
 
-## Naming Conventions
-
-- Component-based naming convention is used for component classes
-- Utility classes follow a consistent pattern:
-  - `.d-` for display utilities
-  - `.m-` and `.p-` for margin and padding
-  - `.text-` for text utilities
-  - `.bg-` for background colors
-  - `.border-` for border utilities
-  - `.position-` for positioning utilities
-
-## Responsive Design
-
-The layout is mobile-first with breakpoints:
-
-- Small: up to 576px
-- Medium: 577px to 768px
-- Large: 769px to 992px
-- X-Large: 993px and up
-
-## Advantages of This Architecture
-
-1. **Simplified structure**: Reduces the number of files while maintaining separation of concerns
-2. **Easier maintenance**: Related styles are grouped together
-3. **Reduced file size**: Less duplication and overhead
-4. **Better organization**: Clear categorization of styles
-5. **Faster development**: Utility classes enable rapid prototyping 
+`max-width: 576px` (phones), `768px` (small tablets), `992px` (sidebar
+collapses into the mobile header) and `1400px` (container width).

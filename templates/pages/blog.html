@@ -18,7 +18,7 @@
         {% for post in posts %}
             <div class="content-section" style="margin-bottom: 0.75em;">
                 <b><a href="post-{{ post.slug }}.html">{{ post.title }}</a></b>
-                <p style="color: var(--gray);margin: 0">
+                <p style="margin: 0">
                     {% if post.date %}{{ post.date }}{% endif %}
                     {% if post.authors %} &bull; by {{ post.authors }}{% endif %}
                     {% if post.categories %} &bull; {{ post.categories }}{% endif %}
