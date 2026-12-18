@@ -9,16 +9,15 @@
 {% block content %}
     <header class="page-header">
         <div class="container">
-            <div class="d-flex align-center mb-3">
-                <img src="img/swe-llama.svg" alt="SWE-Llama Logo" style="height: 5em; width: auto; margin-right: 1em;">
-                <h1 class="mb-0">SWE-bench Lite</h1>
+            <div class="page-header-title">
+                <img src="img/swe-llama.svg" alt="SWE-Llama Logo" class="page-header-logo">
+                <h1>SWE-bench Lite</h1>
             </div>
             <p>A curated subset of SWE-bench for faster, more cost-effective evaluation.</p>
             <div class="authors">
                 <small>Carlos E. Jimenez, John Yang, Jiayi Geng</small>
             </div>
-            <br>
-            <div class="flex gap-2">
+            <div class="page-header-links">
                 <a href="https://arxiv.org/abs/2310.06770" target="_blank" class="paper-link">Paper</a>
                 <a href="https://github.com/SWE-bench/SWE-bench" target="_blank" class="paper-link">GitHub</a>  
                 <a href="https://huggingface.co/datasets/SWE-bench/SWE-bench_Lite" target="_blank" class="paper-link">Dataset</a>                
@@ -26,7 +25,7 @@
         </div>
     </header>
 
-    <div class="container">
+    <div class="container prose">
         <section>
             <h2>Overview</h2>
             <p>SWE-bench Lite provides a smaller, carefully selected subset of 300 tasks from the full benchmark, designed to:</p>

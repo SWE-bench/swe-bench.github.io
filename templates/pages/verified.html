@@ -9,13 +9,12 @@
 {% block content %}
     <header class="page-header">
         <div class="container">
-            <div class="d-flex align-center mb-3">
-                <img src="img/swe-llama.svg" alt="SWE-Llama Logo" style="height: 5em; width: auto; margin-right: 1em;">
-                <h1 class="mb-0">SWE-bench Verified</h1>
+            <div class="page-header-title">
+                <img src="img/swe-llama.svg" alt="SWE-Llama Logo" class="page-header-logo">
+                <h1>SWE-bench Verified</h1>
             </div>
             <p>A human-validated subset of 500 SWE-bench instances for reliable evaluation of coding agents and language models.</p>
-            <br>
-            <div class="flex gap-2">
+            <div class="page-header-links">
                 <a href="https://openai.com/index/introducing-swe-bench-verified/" target="_blank" class="paper-link">OpenAI Blog Post <i class="fas fa-external-link-alt"></i></a>
                 <a href="https://arxiv.org/abs/2310.06770" target="_blank" class="paper-link">Paper</a>
                 <a href="https://github.com/SWE-bench/SWE-bench" target="_blank" class="paper-link">GitHub</a>
@@ -23,7 +22,7 @@
         </div>
     </header>
 
-    <div class="container">
+    <div class="container prose">
         <section>
             <h2>Overview</h2>
             <p>SWE-bench Verified is a human-filtered subset of 500 instances from SWE-bench, created in collaboration with OpenAI. Human annotators reviewed each instance to ensure the problem descriptions are clear, the test patches are correct, and the tasks are solvable given the available information. Read more in the <a href="https://openai.com/index/introducing-swe-bench-verified/" target="_blank">OpenAI blog post</a>.</p>

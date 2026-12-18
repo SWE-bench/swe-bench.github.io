@@ -14,17 +14,17 @@
         </div>
     </header>
 
-    <section class="container" style="margin-top: 0.75em;">
+    <section class="container">
         {% for post in posts %}
-            <div class="content-section" style="margin-bottom: 0.75em;">
+            <div class="post-list-item">
                 <b><a href="post-{{ post.slug }}.html">{{ post.title }}</a></b>
-                <p style="margin: 0">
+                <p class="post-list-meta">
                     {% if post.date %}{{ post.date }}{% endif %}
                     {% if post.authors %} &bull; by {{ post.authors }}{% endif %}
                     {% if post.categories %} &bull; {{ post.categories }}{% endif %}
                 </p>
                 {% if post.description %}
-                    <p style="margin: 0">{{ post.description }}</p>
+                    <p class="post-list-description">{{ post.description }}</p>
                 {% endif %}
             </div>
         {% else %}

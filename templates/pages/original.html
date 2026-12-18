@@ -9,9 +9,9 @@
 {% block content %}
     <header class="page-header">
         <div class="container">
-            <div class="d-flex align-center mb-3">
-                <img src="img/swe-llama.svg" alt="SWE-Llama Logo" style="height: 5em; width: auto; margin-right: 1em;">
-                <h1 class="mb-0">SWE-bench</h1>
+            <div class="page-header-title">
+                <img src="img/swe-llama.svg" alt="SWE-Llama Logo" class="page-header-logo">
+                <h1>SWE-bench</h1>
             </div>
             <p>Can Language Models Resolve Real-world Github Issues?</p>
             <div class="authors">
@@ -19,8 +19,7 @@
                 <br>
                 <small>*Equal contribution</small>
             </div>
-            <br>
-            <div class="flex gap-2">
+            <div class="page-header-links">
                 <a href="https://arxiv.org/abs/2310.06770" target="_blank" class="paper-link">Paper</a>
                 <a href="https://github.com/SWE-bench/SWE-bench" target="_blank" class="paper-link">GitHub</a>  
                 <a href="https://huggingface.co/datasets/SWE-bench/SWE-bench" target="_blank" class="paper-link">Dataset</a>             
@@ -28,10 +27,10 @@
         </div>
     </header>
 
-    <div class="container">
+    <div class="container prose">
         <section>
             <h2>Overview</h2>
-            <div style="display: flex; align-items: center; flex-direction: column; margin-bottom: 1em;">
+            <div class="figure-center">
                 <img src="img/teaser.png" alt="SWE-bench Teaser Image" class="img-fluid" />
             </div>
             <p>SWE-bench tests AI systems' ability to solve GitHub issues.</p>
@@ -92,16 +91,16 @@
         <!-- <div class="institution-logos">
             <div class="logo-container">
                 <a href="https://www.princeton.edu/" target="_blank" title="Princeton University">
-                    <img src="img/princeton_seal.svg" alt="Princeton University" class="institution-logo" style="box-shadow: none; filter: none;">
+                    <img src="img/princeton_seal.svg" alt="Princeton University" class="institution-logo">
                 </a>
                 <a href="https://www.stanford.edu/" target="_blank" title="Stanford University">
-                    <img src="img/stanford_seal.png" alt="Stanford University" class="institution-logo" style="box-shadow: none; filter: none;">
+                    <img src="img/stanford_seal.png" alt="Stanford University" class="institution-logo">
                 </a>
                 <a href="https://pli.princeton.edu/" target="_blank" title="Princeton Language and Intelligence">
-                    <img src="img/pli_logo.svg" alt="Princeton Language and Intelligence" class="institution-logo" style="box-shadow: none; filter: none;">
+                    <img src="img/pli_logo.svg" alt="Princeton Language and Intelligence" class="institution-logo">
                 </a>
                 <a href="https://www.uchicago.edu/" target="_blank" title="University of Chicago">
-                    <img src="img/chicago_seal.svg" alt="University of Chicago" class="institution-logo" style="box-shadow: none; filter: none;">
+                    <img src="img/chicago_seal.svg" alt="University of Chicago" class="institution-logo">
                 </a>
             </div>
         </div> -->

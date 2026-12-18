@@ -10,7 +10,7 @@
     <header class="page-header">
         <div class="container">
             <h1>{{ post.title }}</h1>
-            <p class="post-meta">
+            <p>
                 {% if post.date %}{{ post.date }}{% endif %}
                 {% if post.authors %} &bull; by {{ post.authors }}{% endif %}
                 {% if post.categories %} &bull; {{ post.categories }}{% endif %}
@@ -19,13 +19,13 @@
     </header>
 
 
-    <div class="container" style="margin-top: 2em;">
-        <div class="blog-content">
+    <div class="container">
+        <div class="blog-content prose">
             {{ post.html|safe }}
         </div>
         
-        <hr style="margin-top: 3em;" />
-        <p style="text-align: center;">
+        <hr class="post-end" />
+        <p class="text-center">
             <a href="blog.html">&larr; Back to Blog</a>
         </p>
     </div>
