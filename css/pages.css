@@ -497,19 +497,83 @@
   }
 }
 
-/* Blog list and posts */
+/* Blog list: same divided-list structure as the press articles */
+.post-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.post-list li {
+  margin: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
 .post-list-item {
-  margin-bottom: 1.25rem;
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 1.25rem;
+  align-items: baseline;
+  padding: 1.125rem 0.25rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.post-list-item:hover {
+  background-color: var(--color-background-alt);
+}
+
+.post-list-item:hover .post-list-title {
+  text-decoration: underline;
+}
+
+.post-list-date {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.post-list-body {
+  display: block;
+}
+
+.post-list-tag {
+  display: inline-block;
+  margin-bottom: 0.375rem;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+
+.post-list-title {
+  display: block;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.post-list-description {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--color-text-muted);
 }
 
 .post-list-meta {
-  margin: 0.125rem 0 0;
+  display: block;
+  margin-top: 0.375rem;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
-.post-list-description {
-  margin: 0.25rem 0 0;
+@media (max-width: 576px) {
+  .post-list-item {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
 }
 
 .post-end {

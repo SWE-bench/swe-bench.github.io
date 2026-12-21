@@ -14,21 +14,25 @@
         </div>
     </header>
 
-    <section class="container">
-        {% for post in posts %}
-            <div class="post-list-item">
-                <b><a href="post-{{ post.slug }}.html">{{ post.title }}</a></b>
-                <p class="post-list-meta">
-                    {% if post.date %}{{ post.date }}{% endif %}
-                    {% if post.authors %} &bull; by {{ post.authors }}{% endif %}
-                    {% if post.categories %} &bull; {{ post.categories }}{% endif %}
-                </p>
-                {% if post.description %}
-                    <p class="post-list-description">{{ post.description }}</p>
-                {% endif %}
-            </div>
+    <div class="container">
+        {% if posts %}
+        <ul class="post-list">
+            {% for post in posts %}
+            <li>
+                <a class="post-list-item" href="post-{{ post.slug }}.html">
+                    <span class="post-list-date">{{ post.display_date }}</span>
+                    <span class="post-list-body">
+                        {% if post.tag %}<span class="post-list-tag">{{ post.tag }}</span>{% endif %}
+                        <span class="post-list-title">{{ post.short_title }}</span>
+                        {% if post.description %}<span class="post-list-description">{{ post.description }}</span>{% endif %}
+                        {% if post.authors %}<span class="post-list-meta">{{ post.authors }}</span>{% endif %}
+                    </span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
         {% else %}
-            <p>No blog posts yet. Check back soon!</p>
-        {% endfor %}
-    </section>
+        <p>No blog posts yet. Check back soon!</p>
+        {% endif %}
+    </div>
 {% endblock %}

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import re
 import pathlib
 import shutil
 from flask import Flask
@@ -54,7 +55,6 @@ def load_blog_posts():
             title = page.meta.get('title', page.path)
             if not title or title == page.path:
                 # Try to extract from first H1 in HTML
-                import re
                 h1_match = re.search(r'<h1>(.*?)</h1>', page.html)
                 if h1_match:
                     title = h1_match.group(1)
@@ -78,6 +78,11 @@ def load_blog_posts():
                 'categories': categories,
                 'html': page.html,
             }
+            # "[Project] Title" -> tag + short title for the blog list
+            m = re.match(r'\[([^\]]+)\]\s*(.*)', title)
+            post['tag'], post['short_title'] = (m.group(1), m.group(2)) if m else ('', title)
+            d = post['date']
+            post['display_date'] = d.strftime('%b %-d, %Y') if hasattr(d, 'strftime') else str(d)
             posts.append(post)
         # Sort by date (newest first)
         posts.sort(key=lambda x: x['date'], reverse=True)
@@ -165,7 +170,6 @@ def main() -> None:
         post_tpl = env.get_template('pages/post.html')
         for post in posts:
             # Fix image paths in HTML to point to img/blog/
-            import re
             # Replace image paths like "250820-mini-roulette/image.svg" with "img/blog/250820-mini-roulette/image.svg"
             post['html'] = re.sub(
                 r'src="([^/"]+)/([^"]+)"',
