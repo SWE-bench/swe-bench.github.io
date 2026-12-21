@@ -1,6 +1,6 @@
-/* Container: one width rule, gutters that scale with the viewport */
+/* Container: 80% of the column on wide screens, full width below 1400px */
 .container {
-  width: 100%;
+  width: 80%;
   max-width: var(--container-width);
   margin: 0 auto;
   padding: 0 var(--gutter);
@@ -8,12 +8,12 @@
 
 /* Text pages: consistent space above section headings */
 .prose h2 {
-  margin-top: 2.5rem;
+  margin-top: 2rem;
 }
 
 .prose h3,
 .prose h4 {
-  margin-top: 1.75rem;
+  margin-top: 1.5rem;
 }
 
 .prose h2:first-child,
@@ -299,14 +299,14 @@
 }
 
 .content-section {
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
 }
 
 .content-section-title {
   font-size: var(--text-xl);
   font-weight: var(--weight-semibold);
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -354,6 +354,12 @@
 }
 
 /* Responsive breakpoints */
+@media (max-width: 1400px) {
+  .container {
+    width: 100%;
+  }
+}
+
 @media (max-width: 992px) {
   .main-content {
     margin-left: 0;

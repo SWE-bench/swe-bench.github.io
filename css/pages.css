@@ -47,8 +47,8 @@
 .tablinks {
   background: none;
   border: none;
-  padding: 0.625rem 1rem;
-  font-size: var(--text-base);
+  padding: 0.5rem 0.875rem;
+  font-size: var(--text-ui);
   font-weight: var(--weight-medium);
   color: var(--color-text-secondary);
   cursor: pointer;
