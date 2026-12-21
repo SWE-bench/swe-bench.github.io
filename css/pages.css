@@ -351,27 +351,9 @@
   transform: none;
 }
 
-/* Contact page styles */
-.contact-container {
-    max-width: 600px;
-    margin: 3rem auto;
-    text-align: center;
-}
 
-.contact-container p {
-    font-size: var(--text-md);
-    margin-bottom: 1.5rem;
-    line-height: 1.6;
-}
 
-.contact-container a {
-    text-decoration: none;
-    font-weight: bold;
-}
 
-.contact-container a:hover {
-    text-decoration: underline;
-}
 
 /* ---------------------------------------------------------------------------
    News timeline

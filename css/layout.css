@@ -387,11 +387,12 @@
 
 /* Footer */
 .footer {
-  padding: 3rem 0;
+  padding: 2rem 0 3.5rem;
   background-color: var(--color-background-alt);
   border-top: 1px solid var(--color-border);
   color: var(--color-text-secondary);
-  margin-top: 3rem;
+  margin-top: 2.5rem;
+  scroll-margin-top: var(--header-height);
 }
 
 .dark-mode .footer {
@@ -423,7 +424,26 @@
   text-decoration: underline;
 }
 
-.footer-copyright {
+.footer-info p {
+  margin: 0;
+}
+
+.footer-contact {
+  font-size: var(--text-ui);
+  color: var(--color-text);
+}
+
+.footer-contact i {
+  margin-right: 0.25rem;
+  color: var(--color-text-muted);
+}
+
+.footer-contact a {
+  font-weight: var(--weight-medium);
+}
+
+.footer-info .footer-copyright {
+  margin-top: 0.25rem;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
