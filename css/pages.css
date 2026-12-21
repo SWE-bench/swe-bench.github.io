@@ -249,20 +249,38 @@
   }
 }
 
-/* Citation page styles */
+/* Citation page: one card per paper */
 .citation-section {
   margin-bottom: 1rem;
-  padding: 1rem 0;
+  padding: 1rem 1.25rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
-@media (max-width: 768px) {
-  .citation-type {
-    flex-wrap: wrap;
-  }
-  
-  .citation-type button {
-    margin-bottom: 0.5rem;
-  }
+.citation-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.citation-header .citation-type {
+  margin-bottom: 0;
+}
+
+.citation-title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.citation-venue {
+  margin-left: 0.375rem;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
 }
 
 /* Institution logos section styling */

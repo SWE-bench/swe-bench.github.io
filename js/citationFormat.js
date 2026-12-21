@@ -17,7 +17,7 @@ function initCitationFormatSwitcher() {
       this.classList.add('active');
       
       if (target === 'verified-citation') {
-        const section = this.closest('.citation-section');
+        const section = this.closest('.citation-section, section') || document;
         section.querySelectorAll('.citation-container').forEach(el => {
           el.classList.add('display-none');
           el.classList.remove('display-block');

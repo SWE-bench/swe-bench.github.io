@@ -14,13 +14,15 @@
         </div>
     </header>
 
-    <section class="container prose">
-        <div class="content-section citation-section">
-            <h4>SWE-bench [ICLR 2024 Oral]</h4>
-            <div class="citation-type">
-                <button class="citation-format-btn active" data-format="bibtex" data-target="original-citation">BibTeX</button>
-                <button class="citation-format-btn" data-format="apa" data-target="original-citation">APA</button>
-                <button class="citation-format-btn" data-format="mla" data-target="original-citation">MLA</button>
+    <section class="container">
+        <div class="citation-section">
+            <div class="citation-header">
+                <h2 class="citation-title">SWE-bench <span class="citation-venue">ICLR 2024 Oral</span></h2>
+                <div class="citation-type">
+                    <button class="citation-format-btn active" data-format="bibtex" data-target="original-citation">BibTeX</button>
+                    <button class="citation-format-btn" data-format="apa" data-target="original-citation">APA</button>
+                    <button class="citation-format-btn" data-format="mla" data-target="original-citation">MLA</button>
+                </div>
             </div>
             <div class="citation-container" id="original-citation-bibtex">
                 <button class="copy-btn">Copy</button>
@@ -44,15 +46,15 @@
                 <pre>Jimenez, Carlos E., et al. "SWE-bench: Can Language Models Resolve Real-world Github Issues?" The Twelfth International Conference on Learning Representations, 2024.</pre>
             </div>
         </div>
-    </section>
 
-    <section class="container">
-        <div class="content-section citation-section">
-            <h4>SWE-bench Multimodal [ICLR 2025]</h4>
-            <div class="citation-type">
-                <button class="citation-format-btn active" data-format="bibtex" data-target="multimodal-citation">BibTeX</button>
-                <button class="citation-format-btn" data-format="apa" data-target="multimodal-citation">APA</button>
-                <button class="citation-format-btn" data-format="mla" data-target="multimodal-citation">MLA</button>
+        <div class="citation-section">
+            <div class="citation-header">
+                <h2 class="citation-title">SWE-bench Multimodal <span class="citation-venue">ICLR 2025</span></h2>
+                <div class="citation-type">
+                    <button class="citation-format-btn active" data-format="bibtex" data-target="multimodal-citation">BibTeX</button>
+                    <button class="citation-format-btn" data-format="apa" data-target="multimodal-citation">APA</button>
+                    <button class="citation-format-btn" data-format="mla" data-target="multimodal-citation">MLA</button>
+                </div>
             </div>
             
             <div class="citation-container" id="multimodal-citation-bibtex">
@@ -77,15 +79,15 @@
                 <pre>Yang, John, et al. "SWE-bench Multimodal: Do AI Systems Generalize to Visual Software Domains?" The Thirteenth International Conference on Learning Representations, 2025.</pre>
             </div>
         </div>
-    </section>
 
-    <section class="container">
-        <div class="content-section citation-section">
-            <h4>SWE-bench Verified</h4>     
-            <div class="citation-type">
-                <button class="citation-format-btn active" data-format="bibtex" data-target="verified-citation">BibTeX</button>
-                <button class="citation-format-btn" data-format="apa" data-target="verified-citation">APA</button>
-                <button class="citation-format-btn" data-format="mla" data-target="verified-citation">MLA</button>
+        <div class="citation-section">
+            <div class="citation-header">
+                <h2 class="citation-title">SWE-bench Verified <span class="citation-venue">OpenAI, 2024</span></h2>
+                <div class="citation-type">
+                    <button class="citation-format-btn active" data-format="bibtex" data-target="verified-citation">BibTeX</button>
+                    <button class="citation-format-btn" data-format="apa" data-target="verified-citation">APA</button>
+                    <button class="citation-format-btn" data-format="mla" data-target="verified-citation">MLA</button>
+                </div>
             </div>
             
             <div class="citation-container" id="verified-citation-bibtex">
@@ -137,34 +139,4 @@
             </div>
         </div>
     </section>
-
 {% endblock %}
-
-{% block scripts_extra %}
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Add styles for citation section h3 headings
-        const style = document.createElement('style');
-        style.textContent = `
-            .citation-container h3 {
-                margin-top: 0;
-                margin-bottom: 1rem;
-                font-size: var(--text-lg);
-                color: var(--color-text-secondary);
-                border-bottom: 1px solid var(--color-border);
-                padding-bottom: 0.5rem;
-            }
-        `;
-        document.head.appendChild(style);
-        
-        // Hide all non-bibtex citation formats on load
-        document.querySelectorAll('.citation-container').forEach(el => {
-            if (!el.id.includes('-bibtex')) {
-                el.classList.add('display-none');
-            }
-        });
-        
-    });
-</script>
-<script src="js/citationFormat.js"></script>
-{% endblock %} 
