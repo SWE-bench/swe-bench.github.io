@@ -72,4 +72,9 @@
 .fa-external-link-alt:hover {
   color: var(--color-link-hover);
 }
+
+/* Inside header buttons the icon follows the button colour */
+.paper-link .fa-external-link-alt {
+  color: inherit;
+}
  

@@ -751,6 +751,7 @@
 
 /* The leaderboard table needs more room than the site's default column */
 .page-leaderboard .container {
+  width: 92%;
   max-width: 1380px;
 }
 

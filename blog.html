@@ -62,7 +62,6 @@
             <li><a href="https://openreview.net/pdf?id=VTF8yNQM66" class="nav-link" data-page="paper">Paper <i class="fas fa-external-link-alt"></i></a></li>
             <li><a href="https://swebench.com/SWE-bench/" class="nav-link" data-page="docs">Docs <i class="fas fa-external-link-alt"></i></a></li>
             <li><a href="blog.html" class="nav-link" data-page="blog">Blog</a></li>
-            <li><a href="contact.html" class="nav-link" data-page="contact">Contact</a></li>
             <li><a href="citations.html" class="nav-link" data-page="citations">Citations</a></li>
             <li><a href="press.html" class="nav-link" data-page="press">Press</a></li>
             <li><a href="submit.html" class="nav-link" data-page="submit">Submit</a></li>            
@@ -107,64 +106,75 @@
         </div>
     </header>
 
-    <section class="container">
+    <div class="container">
         
-            <div class="post-list-item">
-                <b><a href="post-260113-swesmith-javascript.html">[SWE-Smith Multilingual] Expanding to JavaScript</a></b>
-                <p class="post-list-meta">
-                    2026-01-13
-                     &bull; by Kevin Li, Arpandeep Khatua
-                    
-                </p>
-                
-                    <p class="post-list-description">Scalable bug generation now supports JavaScript with 6,099 validated patches</p>
-                
-            </div>
+        <ul class="post-list">
+            
+            <li>
+                <a class="post-list-item" href="post-260113-swesmith-javascript.html">
+                    <span class="post-list-date">Jan 13, 2026</span>
+                    <span class="post-list-body">
+                        <span class="post-list-tag">SWE-Smith Multilingual</span>
+                        <span class="post-list-title">Expanding to JavaScript</span>
+                        <span class="post-list-description">Scalable bug generation now supports JavaScript with 6,099 validated patches</span>
+                        <span class="post-list-meta">Kevin Li, Arpandeep Khatua</span>
+                    </span>
+                </a>
+            </li>
+            
+            <li>
+                <a class="post-list-item" href="post-20251119-cheating.html">
+                    <span class="post-list-date">Nov 19, 2025</span>
+                    <span class="post-list-body">
+                        <span class="post-list-tag">SWE-bench Verified</span>
+                        <span class="post-list-title">Detecting cheating in submissions</span>
+                        <span class="post-list-description">How similar are agent solutions to the ground truth?</span>
+                        <span class="post-list-meta">John Yang</span>
+                    </span>
+                </a>
+            </li>
+            
+            <li>
+                <a class="post-list-item" href="post-250820-mini-roulette.html">
+                    <span class="post-list-date">Aug 19, 2025</span>
+                    <span class="post-list-body">
+                        <span class="post-list-tag">mini-SWE-agent</span>
+                        <span class="post-list-title">Roulette mode!</span>
+                        <span class="post-list-description">Randomly switching between models at every step can boost performance</span>
+                        <span class="post-list-meta">Kilian Lieret</span>
+                    </span>
+                </a>
+            </li>
+            
+            <li>
+                <a class="post-list-item" href="post-250808-gpt5.html">
+                    <span class="post-list-date">Aug 8, 2025</span>
+                    <span class="post-list-body">
+                        <span class="post-list-tag">mini-SWE-agent</span>
+                        <span class="post-list-title">GPT-5</span>
+                        <span class="post-list-description">Cost &amp; performance deep-dive</span>
+                        <span class="post-list-meta">Kilian Lieret</span>
+                    </span>
+                </a>
+            </li>
+            
+        </ul>
         
-            <div class="post-list-item">
-                <b><a href="post-20251119-cheating.html">[SWE-bench Verified] Detecting cheating in submissions</a></b>
-                <p class="post-list-meta">
-                    2025-11-19
-                     &bull; by John Yang
-                    
-                </p>
-                
-                    <p class="post-list-description">How similar are agent solutions to the ground truth?</p>
-                
-            </div>
-        
-            <div class="post-list-item">
-                <b><a href="post-250820-mini-roulette.html">[mini-SWE-agent] Roulette mode!</a></b>
-                <p class="post-list-meta">
-                    2025-08-19
-                     &bull; by Kilian Lieret
-                    
-                </p>
-                
-                    <p class="post-list-description">Randomly switching between models at every step can boost performance</p>
-                
-            </div>
-        
-            <div class="post-list-item">
-                <b><a href="post-250808-gpt5.html">[mini-SWE-agent] GPT-5</a></b>
-                <p class="post-list-meta">
-                    2025-08-08
-                     &bull; by Kilian Lieret
-                    
-                </p>
-                
-                    <p class="post-list-description">Cost &amp; performance deep-dive</p>
-                
-            </div>
-        
-    </section>
+    </div>
 
         
-        <footer class="footer">
+        <footer class="footer" id="contact">
             <div class="container">
                 <div class="footer-content">
-                    <div class="footer-copyright">
-                        &copy; 2026 SWE-bench Team. All rights reserved.
+                    <div class="footer-info">
+                        <p class="footer-contact">
+                            <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                            Questions? Email
+                            <a href="mailto:carlosej@cs.princeton.edu,johnby@stanford.edu">carlosej@cs.princeton.edu</a>
+                            and
+                            <a href="mailto:carlosej@cs.princeton.edu,johnby@stanford.edu">johnby@stanford.edu</a>.
+                        </p>
+                        <p class="footer-copyright">&copy; 2026 SWE-bench Team. All rights reserved.</p>
                     </div>
                     <div class="footer-links">
                         <a href="https://github.com/swe-bench/SWE-bench" target="_blank">GitHub</a>

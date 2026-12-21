@@ -62,7 +62,6 @@
             <li><a href="https://openreview.net/pdf?id=VTF8yNQM66" class="nav-link" data-page="paper">Paper <i class="fas fa-external-link-alt"></i></a></li>
             <li><a href="https://swebench.com/SWE-bench/" class="nav-link" data-page="docs">Docs <i class="fas fa-external-link-alt"></i></a></li>
             <li><a href="blog.html" class="nav-link" data-page="blog">Blog</a></li>
-            <li><a href="contact.html" class="nav-link" data-page="contact">Contact</a></li>
             <li><a href="citations.html" class="nav-link" data-page="citations">Citations</a></li>
             <li><a href="press.html" class="nav-link" data-page="press">Press</a></li>
             <li><a href="submit.html" class="nav-link" data-page="submit">Submit</a></li>            
@@ -107,13 +106,15 @@
         </div>
     </header>
 
-    <section class="container prose">
-        <div class="content-section citation-section">
-            <h4>SWE-bench [ICLR 2024 Oral]</h4>
-            <div class="citation-type">
-                <button class="citation-format-btn active" data-format="bibtex" data-target="original-citation">BibTeX</button>
-                <button class="citation-format-btn" data-format="apa" data-target="original-citation">APA</button>
-                <button class="citation-format-btn" data-format="mla" data-target="original-citation">MLA</button>
+    <section class="container">
+        <div class="citation-section">
+            <div class="citation-header">
+                <h2 class="citation-title">SWE-bench <span class="citation-venue">ICLR 2024 Oral</span></h2>
+                <div class="citation-type">
+                    <button class="citation-format-btn active" data-format="bibtex" data-target="original-citation">BibTeX</button>
+                    <button class="citation-format-btn" data-format="apa" data-target="original-citation">APA</button>
+                    <button class="citation-format-btn" data-format="mla" data-target="original-citation">MLA</button>
+                </div>
             </div>
             <div class="citation-container" id="original-citation-bibtex">
                 <button class="copy-btn">Copy</button>
@@ -137,15 +138,15 @@
                 <pre>Jimenez, Carlos E., et al. "SWE-bench: Can Language Models Resolve Real-world Github Issues?" The Twelfth International Conference on Learning Representations, 2024.</pre>
             </div>
         </div>
-    </section>
 
-    <section class="container">
-        <div class="content-section citation-section">
-            <h4>SWE-bench Multimodal [ICLR 2025]</h4>
-            <div class="citation-type">
-                <button class="citation-format-btn active" data-format="bibtex" data-target="multimodal-citation">BibTeX</button>
-                <button class="citation-format-btn" data-format="apa" data-target="multimodal-citation">APA</button>
-                <button class="citation-format-btn" data-format="mla" data-target="multimodal-citation">MLA</button>
+        <div class="citation-section">
+            <div class="citation-header">
+                <h2 class="citation-title">SWE-bench Multimodal <span class="citation-venue">ICLR 2025</span></h2>
+                <div class="citation-type">
+                    <button class="citation-format-btn active" data-format="bibtex" data-target="multimodal-citation">BibTeX</button>
+                    <button class="citation-format-btn" data-format="apa" data-target="multimodal-citation">APA</button>
+                    <button class="citation-format-btn" data-format="mla" data-target="multimodal-citation">MLA</button>
+                </div>
             </div>
             
             <div class="citation-container" id="multimodal-citation-bibtex">
@@ -170,15 +171,15 @@
                 <pre>Yang, John, et al. "SWE-bench Multimodal: Do AI Systems Generalize to Visual Software Domains?" The Thirteenth International Conference on Learning Representations, 2025.</pre>
             </div>
         </div>
-    </section>
 
-    <section class="container">
-        <div class="content-section citation-section">
-            <h4>SWE-bench Verified</h4>     
-            <div class="citation-type">
-                <button class="citation-format-btn active" data-format="bibtex" data-target="verified-citation">BibTeX</button>
-                <button class="citation-format-btn" data-format="apa" data-target="verified-citation">APA</button>
-                <button class="citation-format-btn" data-format="mla" data-target="verified-citation">MLA</button>
+        <div class="citation-section">
+            <div class="citation-header">
+                <h2 class="citation-title">SWE-bench Verified <span class="citation-venue">OpenAI, 2024</span></h2>
+                <div class="citation-type">
+                    <button class="citation-format-btn active" data-format="bibtex" data-target="verified-citation">BibTeX</button>
+                    <button class="citation-format-btn" data-format="apa" data-target="verified-citation">APA</button>
+                    <button class="citation-format-btn" data-format="mla" data-target="verified-citation">MLA</button>
+                </div>
             </div>
             
             <div class="citation-container" id="verified-citation-bibtex">
@@ -231,13 +232,19 @@
         </div>
     </section>
 
-
         
-        <footer class="footer">
+        <footer class="footer" id="contact">
             <div class="container">
                 <div class="footer-content">
-                    <div class="footer-copyright">
-                        &copy; 2026 SWE-bench Team. All rights reserved.
+                    <div class="footer-info">
+                        <p class="footer-contact">
+                            <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                            Questions? Email
+                            <a href="mailto:carlosej@cs.princeton.edu,johnby@stanford.edu">carlosej@cs.princeton.edu</a>
+                            and
+                            <a href="mailto:carlosej@cs.princeton.edu,johnby@stanford.edu">johnby@stanford.edu</a>.
+                        </p>
+                        <p class="footer-copyright">&copy; 2026 SWE-bench Team. All rights reserved.</p>
                     </div>
                     <div class="footer-links">
                         <a href="https://github.com/swe-bench/SWE-bench" target="_blank">GitHub</a>
@@ -367,32 +374,7 @@
     </script>
 
     
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Add styles for citation section h3 headings
-        const style = document.createElement('style');
-        style.textContent = `
-            .citation-container h3 {
-                margin-top: 0;
-                margin-bottom: 1rem;
-                font-size: var(--text-lg);
-                color: var(--color-text-secondary);
-                border-bottom: 1px solid var(--color-border);
-                padding-bottom: 0.5rem;
-            }
-        `;
-        document.head.appendChild(style);
-        
-        // Hide all non-bibtex citation formats on load
-        document.querySelectorAll('.citation-container').forEach(el => {
-            if (!el.id.includes('-bibtex')) {
-                el.classList.add('display-none');
-            }
-        });
-        
-    });
-</script>
-<script src="js/citationFormat.js"></script>
-
+    <!-- Optional page-specific scripts -->
+    
 </body>
 </html> 
