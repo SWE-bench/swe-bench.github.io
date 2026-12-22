@@ -1,0 +1,865 @@
+[
+    {
+        "date": "2026-11-09",
+        "lab": "Anthropic",
+        "model": "Claude Fable 5.2 & Mythos 5.2",
+        "link": "https://www.anthropic.com/claude-fable-5-2-mythos-5-2-system-card",
+        "variants": [
+            "Pro",
+            "Multilingual",
+            "Multimodal"
+        ]
+    },
+    {
+        "date": "2026-10-07",
+        "lab": "Anthropic",
+        "model": "Claude Haiku 5.5",
+        "link": "https://www.anthropic.com/claude-haiku-5-5-system-card",
+        "variants": [
+            "Pro",
+            "Multilingual",
+            "Multimodal"
+        ]
+    },
+    {
+        "date": "2026-09-28",
+        "lab": "Anthropic",
+        "model": "Claude Sonnet 5.5",
+        "link": "https://www.anthropic.com/claude-sonnet-5-5-system-card",
+        "variants": [
+            "Pro",
+            "Multilingual",
+            "Multimodal"
+        ]
+    },
+    {
+        "date": "2026-09-22",
+        "lab": "Anthropic",
+        "model": "Claude Opus 5.5",
+        "link": "https://www.anthropic.com/claude-opus-5-5-system-card",
+        "variants": [
+            "Pro",
+            "Multilingual",
+            "Multimodal"
+        ]
+    },
+    {
+        "date": "2026-09-15",
+        "lab": "Anthropic",
+        "model": "Claude Fable 5.1 & Mythos 5.1",
+        "link": "https://www.anthropic.com/claude-fable-5-1-mythos-5-1-system-card",
+        "variants": [
+            "Pro",
+            "Multilingual",
+            "Multimodal"
+        ]
+    },
+    {
+        "date": "2026-08-09",
+        "lab": "Meta",
+        "model": "Muse Glimmer 1.0",
+        "link": "https://huggingface.co/meta-models/Muse-Glimmer-30B",
+        "variants": [
+            "Verified",
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-07-24",
+        "lab": "Anthropic",
+        "model": "Claude Opus 5",
+        "link": "https://anthropic.com/claude-opus-5-system-card",
+        "variants": [
+            "Pro",
+            "Multilingual",
+            "Multimodal"
+        ]
+    },
+    {
+        "date": "2026-07-21",
+        "lab": "Google DeepMind",
+        "model": "Gemini 3.6 Flash",
+        "link": "https://deepmind.google/models/model-cards/gemini-3-6-flash/",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-07-21",
+        "lab": "Google DeepMind",
+        "model": "Gemini 3.5 Flash-Lite",
+        "link": "https://deepmind.google/models/model-cards/gemini-3-5-flash-lite/",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-07-14",
+        "lab": "xAI",
+        "model": "Grok 4.5",
+        "link": "https://media.x.ai/v1/website/4p5-5184fdf9.pdf",
+        "variants": [
+            "Pro",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2026-07-09",
+        "lab": "OpenAI",
+        "model": "GPT-5.6 (Sol, Terra, Luna)",
+        "link": "https://openai.com/index/gpt-5-6/",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-06-30",
+        "lab": "Anthropic",
+        "model": "Claude Sonnet 5",
+        "link": "https://www.anthropic.com/news/claude-sonnet-5",
+        "variants": [
+            "Verified",
+            "Pro",
+            "Multilingual",
+            "Multimodal"
+        ]
+    },
+    {
+        "date": "2026-06-16",
+        "lab": "Z.ai",
+        "model": "GLM-5.2",
+        "link": "https://huggingface.co/zai-org/GLM-5.2",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-06-09",
+        "lab": "Anthropic",
+        "model": "Claude Fable 5 & Mythos 5",
+        "link": "https://www.anthropic.com/news/claude-fable-5-mythos-5",
+        "variants": [
+            "Verified",
+            "Pro",
+            "Multilingual",
+            "Multimodal"
+        ]
+    },
+    {
+        "date": "2026-05-28",
+        "lab": "Anthropic",
+        "model": "Claude Opus 4.8",
+        "link": "https://anthropic.com/claude-opus-4-8-system-card",
+        "variants": [
+            "Verified",
+            "Pro",
+            "Multilingual",
+            "Multimodal"
+        ]
+    },
+    {
+        "date": "2026-05-19",
+        "lab": "Google DeepMind",
+        "model": "Gemini 3.5 Flash",
+        "link": "https://deepmind.google/models/model-cards/gemini-3-5-flash/",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-04-24",
+        "lab": "DeepSeek",
+        "model": "DeepSeek-V4",
+        "link": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
+        "variants": [
+            "Verified",
+            "Pro",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2026-04-23",
+        "lab": "OpenAI",
+        "model": "GPT-5.5",
+        "link": "https://openai.com/index/introducing-gpt-5-5/",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-04-20",
+        "lab": "Moonshot AI",
+        "model": "Kimi K2.6",
+        "link": "https://www.kimi.com/blog/kimi-k2-6.html",
+        "variants": [
+            "Verified",
+            "Pro",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2026-04-16",
+        "lab": "Anthropic",
+        "model": "Claude Opus 4.7",
+        "link": "https://www.anthropic.com/news/claude-opus-4-7",
+        "variants": [
+            "Verified",
+            "Pro",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2026-04-09",
+        "lab": "MiniMax",
+        "model": "MiniMax-M2.7",
+        "link": "https://huggingface.co/MiniMaxAI/MiniMax-M2.7",
+        "variants": [
+            "Pro",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2026-04-07",
+        "lab": "Anthropic",
+        "model": "Claude Mythos Preview (Project Glasswing)",
+        "link": "https://www.anthropic.com/glasswing",
+        "variants": [
+            "Verified",
+            "Pro",
+            "Multilingual",
+            "Multimodal"
+        ]
+    },
+    {
+        "date": "2026-04-03",
+        "lab": "Z.ai",
+        "model": "GLM-5.1",
+        "link": "https://huggingface.co/zai-org/GLM-5.1",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-04-01",
+        "lab": "Qwen",
+        "model": "Qwen3.6",
+        "link": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B",
+        "variants": [
+            "Verified",
+            "Pro",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2026-03-17",
+        "lab": "OpenAI",
+        "model": "GPT-5.4 mini & nano",
+        "link": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-03-05",
+        "lab": "OpenAI",
+        "model": "GPT-5.4",
+        "link": "https://openai.com/index/introducing-gpt-5-4/",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-02-19",
+        "lab": "Google DeepMind",
+        "model": "Gemini 3.1 Pro",
+        "link": "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+        "variants": [
+            "Verified",
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-02-17",
+        "lab": "Z.ai",
+        "model": "GLM-5",
+        "link": "https://huggingface.co/zai-org/GLM-5",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2026-02-17",
+        "lab": "Anthropic",
+        "model": "Claude Sonnet 4.6",
+        "link": "https://www.anthropic.com/news/claude-sonnet-4-6",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2026-02-16",
+        "lab": "Qwen",
+        "model": "Qwen3.5",
+        "link": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2026-02-12",
+        "lab": "OpenAI",
+        "model": "GPT-5.3-Codex-Spark",
+        "link": "https://openai.com/index/introducing-gpt-5-3-codex-spark/",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-02-12",
+        "lab": "MiniMax",
+        "model": "MiniMax-M2.5",
+        "link": "https://www.minimax.io/news/minimax-m25",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2026-02-05",
+        "lab": "Anthropic",
+        "model": "Claude Opus 4.6",
+        "link": "https://www.anthropic.com/news/claude-opus-4-6",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2026-02-05",
+        "lab": "OpenAI",
+        "model": "GPT-5.3-Codex",
+        "link": "https://openai.com/index/introducing-gpt-5-3-codex/",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2026-01-27",
+        "lab": "Moonshot AI",
+        "model": "Kimi K2.5",
+        "link": "https://huggingface.co/moonshotai/Kimi-K2.5",
+        "variants": [
+            "Verified",
+            "Pro",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2025-12-23",
+        "lab": "MiniMax",
+        "model": "MiniMax-M2.1",
+        "link": "https://huggingface.co/MiniMaxAI/MiniMax-M2.1",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-12-22",
+        "lab": "Z.ai",
+        "model": "GLM-4.7",
+        "link": "https://huggingface.co/zai-org/GLM-4.7",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2025-12-18",
+        "lab": "OpenAI",
+        "model": "GPT-5.2-Codex",
+        "link": "https://openai.com/index/introducing-gpt-5-2-codex/",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2025-12-17",
+        "lab": "Google DeepMind",
+        "model": "Gemini 3 Flash",
+        "link": "https://blog.google/products/gemini/gemini-3-flash/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-12-11",
+        "lab": "OpenAI",
+        "model": "GPT-5.2",
+        "link": "https://openai.com/index/introducing-gpt-5-2/",
+        "variants": [
+            "Verified",
+            "Pro"
+        ]
+    },
+    {
+        "date": "2025-12-09",
+        "lab": "Mistral",
+        "model": "Devstral 2",
+        "link": "https://mistral.ai/news/devstral-2-vibe-cli",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-12-02",
+        "lab": "Amazon",
+        "model": "Amazon Nova 2",
+        "link": "https://cdn.amazon.science/c5/3d/84514a224666b5be6de4b43ef4aa/nova-2-0-technical-report2.pdf",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-12-01",
+        "lab": "DeepSeek",
+        "model": "DeepSeek-V3.2",
+        "link": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/resolve/main/assets/paper.pdf",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2025-11-24",
+        "lab": "Anthropic",
+        "model": "Claude Opus 4.5",
+        "link": "https://www.anthropic.com/news/claude-opus-4-5",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2025-11-19",
+        "lab": "OpenAI",
+        "model": "GPT-5.1-Codex-Max",
+        "link": "https://openai.com/index/gpt-5-1-codex-max/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-11-18",
+        "lab": "Google DeepMind",
+        "model": "Gemini 3",
+        "link": "https://blog.google/products/gemini/gemini-3/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-11-13",
+        "lab": "OpenAI",
+        "model": "GPT-5.1",
+        "link": "https://openai.com/index/gpt-5-1-for-developers/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-11-06",
+        "lab": "Moonshot AI",
+        "model": "Kimi K2 Thinking",
+        "link": "https://huggingface.co/moonshotai/Kimi-K2-Thinking",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2025-10-29",
+        "lab": "Cognition",
+        "model": "SWE-1.5",
+        "link": "https://cognition.ai/blog/swe-1-5",
+        "variants": [
+            "Pro"
+        ]
+    },
+    {
+        "date": "2025-10-27",
+        "lab": "MiniMax",
+        "model": "MiniMax M2",
+        "link": "https://huggingface.co/MiniMaxAI/MiniMax-M2",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2025-10-15",
+        "lab": "Anthropic",
+        "model": "Claude Haiku 4.5",
+        "link": "https://www.anthropic.com/news/claude-haiku-4-5",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-09-29",
+        "lab": "Anthropic",
+        "model": "Claude Sonnet 4.5",
+        "link": "https://www.anthropic.com/news/claude-sonnet-4-5",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-09-29",
+        "lab": "DeepSeek",
+        "model": "DeepSeek-V3.2-Exp",
+        "link": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2025-09-24",
+        "lab": "Meta",
+        "model": "Code World Model (CWM)",
+        "link": "https://ai.meta.com/research/publications/cwm-an-open-weights-llm-for-research-on-code-generation-with-world-models/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-09-22",
+        "lab": "DeepSeek",
+        "model": "DeepSeek-V3.1-Terminus",
+        "link": "https://huggingface.co/deepseek-ai/DeepSeek-V3.1-Terminus",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2025-09-15",
+        "lab": "OpenAI",
+        "model": "GPT-5-Codex",
+        "link": "https://openai.com/index/introducing-upgrades-to-codex/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-09-05",
+        "lab": "Moonshot AI",
+        "model": "Kimi K2-Instruct-0905",
+        "link": "https://huggingface.co/moonshotai/Kimi-K2-Instruct-0905",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2025-08-28",
+        "lab": "xAI",
+        "model": "Grok Code Fast 1",
+        "link": "https://x.ai/news/grok-code-fast-1",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-08-21",
+        "lab": "DeepSeek",
+        "model": "DeepSeek-V3.1",
+        "link": "https://huggingface.co/deepseek-ai/DeepSeek-V3.1",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2025-08-07",
+        "lab": "OpenAI",
+        "model": "GPT-5",
+        "link": "https://openai.com/index/introducing-gpt-5/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-08-05",
+        "lab": "OpenAI",
+        "model": "gpt-oss",
+        "link": "https://cdn.openai.com/pdf/419b6906-9da6-406c-a19d-1bb078ac7637/oai_gpt-oss_model_card.pdf",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-08-05",
+        "lab": "Anthropic",
+        "model": "Claude Opus 4.1",
+        "link": "https://www.anthropic.com/news/claude-opus-4-1",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-07-28",
+        "lab": "Z.ai",
+        "model": "GLM-4.5",
+        "link": "https://arxiv.org/abs/2508.06471",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-07-22",
+        "lab": "Qwen",
+        "model": "Qwen3-Coder",
+        "link": "https://qwenlm.github.io/blog/qwen3-coder/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-07-17",
+        "lab": "OpenAI",
+        "model": "ChatGPT agent",
+        "link": "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-07-11",
+        "lab": "Moonshot AI",
+        "model": "Kimi K2",
+        "link": "https://huggingface.co/moonshotai/Kimi-K2-Instruct",
+        "variants": [
+            "Verified",
+            "Multilingual"
+        ]
+    },
+    {
+        "date": "2025-07-10",
+        "lab": "Mistral",
+        "model": "Devstral Small 1.1 & Devstral Medium",
+        "link": "https://mistral.ai/news/devstral-2507",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-06-16",
+        "lab": "Moonshot AI",
+        "model": "Kimi-Dev-72B",
+        "link": "https://moonshotai.github.io/Kimi-Dev/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-06-16",
+        "lab": "MiniMax",
+        "model": "MiniMax-M1",
+        "link": "https://huggingface.co/MiniMaxAI/MiniMax-M1-80k",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-05-28",
+        "lab": "DeepSeek",
+        "model": "DeepSeek-R1-0528",
+        "link": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-05-22",
+        "lab": "Anthropic",
+        "model": "Claude 4",
+        "link": "https://www.anthropic.com/news/claude-4",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-05-21",
+        "lab": "Mistral",
+        "model": "Devstral",
+        "link": "https://mistral.ai/news/devstral",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-05-16",
+        "lab": "OpenAI",
+        "model": "codex-1 (Codex)",
+        "link": "https://openai.com/index/introducing-codex/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-04-21",
+        "lab": "Amazon",
+        "model": "Amazon Q Developer agent",
+        "link": "https://aws.amazon.com/about-aws/whats-new/2025/04/amazon-q-developer-releases-state-art-agent-feature-development/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-04-16",
+        "lab": "OpenAI",
+        "model": "o3 & o4-mini",
+        "link": "https://openai.com/index/introducing-o3-and-o4-mini/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-04-14",
+        "lab": "OpenAI",
+        "model": "GPT-4.1",
+        "link": "https://openai.com/index/gpt-4-1/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-03-25",
+        "lab": "Google DeepMind",
+        "model": "Gemini 2.5",
+        "link": "https://blog.google/technology/google-deepmind/gemini-model-thinking-updates-march-2025/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-02-27",
+        "lab": "OpenAI",
+        "model": "GPT-4.5",
+        "link": "https://openai.com/index/introducing-gpt-4-5/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-02-25",
+        "lab": "OpenAI",
+        "model": "Deep research",
+        "link": "https://cdn.openai.com/deep-research-system-card.pdf",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-02-24",
+        "lab": "Anthropic",
+        "model": "Claude 3.7 Sonnet",
+        "link": "https://www.anthropic.com/news/claude-3-7-sonnet",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-01-31",
+        "lab": "OpenAI",
+        "model": "o3-mini",
+        "link": "https://openai.com/index/openai-o3-mini/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2025-01-20",
+        "lab": "DeepSeek",
+        "model": "DeepSeek-R1",
+        "link": "https://huggingface.co/deepseek-ai/DeepSeek-R1",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2024-12-26",
+        "lab": "DeepSeek",
+        "model": "DeepSeek-V3",
+        "link": "https://huggingface.co/deepseek-ai/DeepSeek-V3",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2024-12-17",
+        "lab": "OpenAI",
+        "model": "o1",
+        "link": "https://openai.com/index/o1-and-new-tools-for-developers/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2024-12-11",
+        "lab": "Google DeepMind",
+        "model": "Gemini 2.0 Flash (Jules)",
+        "link": "https://developers.googleblog.com/en/the-next-chapter-of-the-gemini-era-for-developers/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2024-10-22",
+        "lab": "Anthropic",
+        "model": "Claude 3.5 Sonnet (new) & Claude 3.5 Haiku",
+        "link": "https://www.anthropic.com/news/3-5-models-and-computer-use",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2024-09-16",
+        "lab": "Amazon",
+        "model": "Amazon Q Developer agent",
+        "link": "https://aws.amazon.com/blogs/devops/reinventing-the-amazon-q-developer-agent-for-software-development/",
+        "variants": [
+            "Verified",
+            "Full"
+        ]
+    },
+    {
+        "date": "2024-09-12",
+        "lab": "OpenAI",
+        "model": "o1-preview & o1-mini",
+        "link": "https://cdn.openai.com/o1-preview-system-card-20240917.pdf",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2024-08-13",
+        "lab": "OpenAI",
+        "model": "GPT-4o (SWE-bench Verified launch)",
+        "link": "https://openai.com/index/introducing-swe-bench-verified/",
+        "variants": [
+            "Verified"
+        ]
+    },
+    {
+        "date": "2024-03-12",
+        "lab": "Cognition",
+        "model": "Devin",
+        "link": "https://cognition.ai/blog/introducing-devin",
+        "variants": [
+            "Full"
+        ]
+    }
+]

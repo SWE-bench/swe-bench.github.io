@@ -1,5 +1,44 @@
 [
     {
+        "title": "How SWE-bench Was Built | Stanford CS329Z Guest Lecture with Carlos Jimenez, Alex Wettig & John Yang",
+        "link": "https://www.youtube.com/watch?v=heiGKFgvJvk",
+        "date": "2026-11-30",
+        "source": "Stanford Online",
+        "video": true
+    },
+    {
+        "title": "Benchtalks #2: From SWE-bench to ProgramBench: The Future of Coding Benchmarks with John Yang",
+        "link": "https://www.youtube.com/watch?v=2SxaeuGJ0JI",
+        "date": "2026-06-03",
+        "source": "Snorkel AI",
+        "video": true
+    },
+    {
+        "title": "[State of Code Evals] After SWE-bench, Code Clash & SOTA Coding Benchmarks recap — John Yang",
+        "link": "https://www.youtube.com/watch?v=MxB-xRGXxkk",
+        "date": "2025-12-31",
+        "source": "Latent Space",
+        "video": true
+    },
+    {
+        "title": "SWE-Bench Pro: Raising the Bar for Agentic Coding",
+        "link": "https://scale.com/blog/swe-bench-pro",
+        "date": "2025-09-19",
+        "source": "Scale AI"
+    },
+    {
+        "title": "AI Improves at Improving Itself Using an Evolutionary Trick",
+        "link": "https://spectrum.ieee.org/evolutionary-ai-coding-agents",
+        "date": "2025-06-26",
+        "source": "IEEE Spectrum"
+    },
+    {
+        "title": "What skills does SWE-bench Verified evaluate?",
+        "link": "https://epoch.ai/publications/what-skills-does-swe-bench-verified-evaluate",
+        "date": "2025-06-13",
+        "source": "Epoch AI"
+    },
+    {
         "title": "PyTorch Expert Exchange: Towards Autonomous Language Model Systems",
         "link": "https://www.youtube.com/watch?v=yAQw77juYSg",
         "date": "2025-05-21",
@@ -13,11 +52,17 @@
         "source": "MIT Technology Review"
     },
     {
-        "title": "SWE-bench with John Yang and Carlos E. Jimenez - Weaviate Podcast #107!",
-        "link": "https://www.youtube.com/watch?v=8rwHAR4fsFg&pp=ygUJc3dlLWJlbmNo",
-        "date": "2024-10-30",
-        "source": "Weaviate Podcast",
+        "title": "SWE bench & SWE agent | Data Brew | Episode 44",
+        "link": "https://www.youtube.com/watch?v=LgONGe838D0",
+        "date": "2025-04-17",
+        "source": "Databricks",
         "video": true
+    },
+    {
+        "title": "AI models still struggle to debug software, Microsoft study shows",
+        "link": "https://techcrunch.com/2025/04/10/ai-models-still-struggle-to-debug-software-microsoft-study-shows/",
+        "date": "2025-04-10",
+        "source": "TechCrunch"
     },
     {
         "title": "SWE-Bench authors reflect on the state of LLM agents at Neurips 2024",
@@ -27,18 +72,42 @@
         "video": true
     },
     {
-        "title": "SWE bench & SWE agent | Data Brew | Episode 44",
-        "link": "https://www.youtube.com/watch?v=LgONGe838D0",
-        "date": "2025-04-17",
-        "source": "Databricks",
+        "title": "Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet",
+        "link": "https://www.anthropic.com/engineering/swe-bench-sonnet",
+        "date": "2025-01-06",
+        "source": "Anthropic"
+    },
+    {
+        "title": "SWE-bench with John Yang and Carlos E. Jimenez - Weaviate Podcast #107!",
+        "link": "https://www.youtube.com/watch?v=8rwHAR4fsFg&pp=ygUJc3dlLWJlbmNo",
+        "date": "2024-10-30",
+        "source": "Weaviate Podcast",
         "video": true
     },
     {
-        "title": "John Yang - SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
-        "link": "https://www.youtube.com/watch?v=DrLdvbkgmeA&pp=ygUJc3dlLWJlbmNo",
-        "date": "2023-11-03",
-        "source": "Rohan Alexander",
+        "title": "NeurIPS Hacker Cup AI: SWEAgent",
+        "link": "https://www.youtube.com/watch?v=d9gcXpiiDao",
+        "date": "2024-08-15",
+        "source": "Weights & Biases",
         "video": true
+    },
+    {
+        "title": "I glimpsed the future of coding",
+        "link": "https://link.wired.com/public/36091943",
+        "date": "2024-07-18",
+        "source": "Wired"
+    },
+    {
+        "title": "The AI-Powered Future of Coding Is Near",
+        "link": "https://www.wired.com/ai-powered-coding/",
+        "date": "2024-07-18",
+        "source": "Wired"
+    },
+    {
+        "title": "Autonomous Coding Agents, Instability at Stability AI, Mamba Mania, What Users Do With GenAI",
+        "link": "https://www.deeplearning.ai/the-batch/issue-244/",
+        "date": "2024-04-10",
+        "source": "DeepLearning.AI"
     },
     {
         "title": "AI Agent Automatically Codes WITH TOOLS - SWE-Agent Tutorial",
@@ -62,40 +131,10 @@
         "video": true
     },
     {
-        "title": "NeurIPS Hacker Cup AI: SWEAgent",
-        "link": "https://www.youtube.com/watch?v=d9gcXpiiDao",
-        "date": "2024-08-15",
-        "source": "Weights & Biases",
+        "title": "John Yang - SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+        "link": "https://www.youtube.com/watch?v=DrLdvbkgmeA&pp=ygUJc3dlLWJlbmNo",
+        "date": "2023-11-03",
+        "source": "Rohan Alexander",
         "video": true
-    },
-    {
-        "title": "Autonomous Coding Agents, Instability at Stability AI, Mamba Mania, What Users Do With GenAI",
-        "link": "https://www.deeplearning.ai/the-batch/issue-244/",
-        "date": "2024-04-10",
-        "source": "DeepLearning.AI"
-    },
-    {
-        "title": "I glimpsed the future of coding",
-        "link": "https://link.wired.com/public/36091943",
-        "date": "2024-07-18",
-        "source": "Wired"
-    },
-    {
-        "title": "The AI-Powered Future of Coding Is Near",
-        "link": "https://www.wired.com/ai-powered-coding/",
-        "date": "2024-07-18",
-        "source": "Wired"
-    },
-    {
-        "title": "Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet",
-        "link": "https://www.anthropic.com/engineering/swe-bench-sonnet",
-        "date": "2025-01-06",
-        "source": "Anthropic"
-    },
-    {
-        "title": "AI models still struggle to debug software, Microsoft study shows",
-        "link": "https://techcrunch.com/2025/04/10/ai-models-still-struggle-to-debug-software-microsoft-study-shows/",
-        "date": "2025-04-10",
-        "source": "TechCrunch"
     }
 ]

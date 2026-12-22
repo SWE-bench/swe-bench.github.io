@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import datetime
 import json
 import re
 import pathlib
@@ -134,6 +135,24 @@ def main() -> None:
     with open(ROOT / "data/press.json", "r") as f:
         press = json.load(f)
         press = sorted(press, key=lambda x: x["date"], reverse=True)
+    with open(ROOT / "data/model_releases.json", "r") as f:
+        model_releases = sorted(json.load(f), key=lambda x: x["date"], reverse=True)
+    for item in model_releases:
+        item["display_date"] = datetime.date.fromisoformat(item["date"]).strftime("%b %Y")
+        item["year"] = item["date"][:4]
+    # One expandable row per lab, most entries first
+    model_groups = {}
+    for item in model_releases:
+        model_groups.setdefault(item["lab"], []).append(item)
+    model_groups = [
+        {"lab": lab, "entries": items}
+        for lab, items in sorted(model_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    ]
+    for item in press:
+        item["display_date"] = datetime.date.fromisoformat(item["date"]).strftime("%b %-d, %Y")
+        item["year"] = item["date"][:4]
+        yt = re.search(r"(?:v=|youtu\.be/)([\w-]{11})", item["link"])
+        item["youtube_id"] = yt.group(1) if yt else None
     
     # Load blog posts
     posts = load_blog_posts()
@@ -150,6 +169,7 @@ def main() -> None:
             base_path="",
             leaderboards=leaderboards["leaderboards"] if isinstance(leaderboards, dict) else leaderboards,
             press=press,
+            model_groups=model_groups,
         )
         (DIST / out_name).write_text(html)
         print(f"built {out_name}")

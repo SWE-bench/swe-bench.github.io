@@ -10,21 +10,70 @@
     <header class="page-header">
         <div class="container">
             <h1>Press</h1>
-            <p>Check out news and articles about SWE-bench / agent / smith.</p>
+            <p>Talks, interviews, and articles about SWE-bench, SWE-agent, and SWE-smith.</p>
         </div>
     </header>
 
-    <section class="container">
-        {% for item in press %}
-            <!-- <div class="content-section"> -->
-                <p>
-                    {{item.date}} &bull; {{item.source}} &bull;
-                    <a href="{{item.link}}" target="_blank" rel="noopener noreferrer">
-                        {% if item.video %}<i class="fa-solid fa-video"></i>{% endif %}
-                        {{item.title}}
+    {% set videos = press | selectattr('video') | list %}
+    {% set articles = press | rejectattr('video') | list %}
+
+    <div class="container">
+        <section class="press-section">
+            <h2 class="press-section-title">Talks &amp; interviews</h2>
+            <div class="press-videos">
+                {% for item in videos %}
+                <a class="press-video" href="{{ item.link }}" target="_blank" rel="noopener noreferrer">
+                    <div class="press-thumb">
+                        {% if item.youtube_id %}<img src="https://i.ytimg.com/vi/{{ item.youtube_id }}/hqdefault.jpg" alt="" loading="lazy">{% endif %}
+                        <span class="press-play"><i class="fa-solid fa-play"></i></span>
+                    </div>
+                    <div class="press-meta">{{ item.source }} &middot; {{ item.display_date }}</div>
+                    <div class="press-title">{{ item.title }}</div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="press-section">
+            <h2 class="press-section-title">Articles</h2>
+            <ul class="press-list">
+                {% for item in articles %}
+                <li>
+                    <a class="press-item" href="{{ item.link }}" target="_blank" rel="noopener noreferrer">
+                        <span class="press-source">{{ item.source }}</span>
+                        <span class="press-title">{{ item.title }}</span>
+                        <span class="press-date">{{ item.display_date }}</span>
                     </a>
-                </p>
-            <!-- </div> -->
-        {% endfor %}
-    </section>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section class="press-section">
+            <h2 class="press-section-title">In model &amp; product launches</h2>
+            <p class="press-section-note">Launch posts, model cards, and system cards that report SWE-bench results.</p>
+            <div class="press-labs">
+                {% for group in model_groups %}
+                <details class="press-lab">
+                    <summary>
+                        <span class="press-lab-name">{{ group.lab }}</span>
+                        <span class="press-lab-count">{{ group.entries | length }} {{ 'launch' if group.entries | length == 1 else 'launches' }}</span>
+                        <i class="fa-solid fa-chevron-down press-lab-chevron"></i>
+                    </summary>
+                    <ul class="press-lab-list">
+                        {% for item in group.entries %}
+                        <li>
+                            <a class="press-lab-item" href="{{ item.link }}" target="_blank" rel="noopener noreferrer">
+                                <span class="press-title">{{ item.model }}</span>
+                                <span class="press-variants">{% for v in item.variants %}<span class="press-variant">{{ v }}</span>{% endfor %}</span>
+                                <span class="press-date">{{ item.display_date }}</span>
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </details>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
 {% endblock %}
