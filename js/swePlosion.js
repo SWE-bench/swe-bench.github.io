@@ -434,6 +434,8 @@
       buildTable();
       lastWidth = chartWrap.clientWidth;
       render();
+      // Re-measure landmark labels once the web font has loaded
+      if (document.fonts) document.fonts.ready.then(() => { render(); applyState(false); });
       select(0);
 
       // Play the explosion once when the chart first scrolls into view.
