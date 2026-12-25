@@ -2,20 +2,33 @@
     <script src="js/leaderboardFilters.js"></script>
 {% endblock %}
 
-<div class="mb-2 leaderboard-header-container">
-    <div id="leaderboard-description-text">
-        <!-- Dynamic text will be inserted here -->
+<div class="lb-toolbar" id="filter-bar">
+    <div class="lb-tabs" role="tablist" aria-label="Leaderboards">
+        <button class="tablinks" type="button" data-leaderboard="Verified">Verified</button>
+        <button class="tablinks" type="button" data-leaderboard="Multilingual">Multilingual</button>
+        <button class="tablinks" type="button" data-leaderboard="Multimodal">Multimodal</button>
+        <!-- Less-visited boards live in the "More" menu; add new boards to either list -->
+        <div class="lb-more-tabs">
+            <button id="lb-more-toggle" class="lb-more-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                <span id="lb-more-label">More</span><i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div id="lb-more-menu" class="lb-more-menu" role="menu" hidden>
+                <button class="tablinks" type="button" role="menuitem" data-leaderboard="Lite">Lite</button>
+                <button class="tablinks" type="button" role="menuitem" data-leaderboard="Test">Full</button>
+            </div>
+        </div>
     </div>
-    <div class="filter-controls-group border-top pt-2" id="filter-bar">
-        <button id="compare-btn" class="button button-primary button-icon" type="button" title="Compare selected results" style="display: none;">
-            <i class="fa-solid fa-chart-column"></i>
-            <span>Compare results</span>
-        </button>
+
+    <div class="lb-actions">
+        <label class="lb-search">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="lb-search" placeholder="Search" aria-label="Search models and agents" autocomplete="off">
+        </label>
 
         <div class="filter-menu-container">
-            <button id="filter-toggle-btn" class="button button-secondary button-icon filter-toggle-icon" type="button"
-                    aria-haspopup="true" aria-expanded="false" aria-label="Filter results" title="Filter results">
-                <i class="fa-solid fa-filter"></i>
+            <button id="filter-toggle-btn" class="lb-button" type="button"
+                    aria-haspopup="true" aria-expanded="false" title="Filter results">
+                <i class="fa-solid fa-sliders"></i><span>Filters</span>
             </button>
             <div id="filter-menu" class="filter-menu" style="display: none;"></div>
         </div>
@@ -23,18 +36,39 @@
         <div id="bash-only-toggle-wrapper" class="preset-toggle" style="display: none;">
             <label title="Show only runs in the mini-SWE-agent environment, so scores compare models rather than harnesses">
                 <input type="checkbox" id="bash-only-toggle">
-                <span>Bash Only</span>
+                <span>Bash only</span>
             </label>
         </div>
 
-        <div id="filter-chips" class="filter-chips" style="display: none;"></div>
+        <button id="compare-cancel" class="lb-button lb-button-quiet" type="button" style="display: none;">Cancel</button>
+        <button id="compare-btn" class="lb-button" type="button" title="Pick entries to compare in charts">
+            <i class="fa-solid fa-chart-column"></i><span id="compare-btn-label">Compare</span>
+        </button>
     </div>
 </div>
+
+<div class="lb-meta">
+    <span id="leaderboard-description-text"></span>
+    <span id="leaderboard-updated" class="lb-updated"></span>
+</div>
+
+<div id="filter-chips" class="filter-chips" style="display: none;"></div>
 
 <!-- Container for dynamically loaded table content -->
 <div id="leaderboard-container">
     <!-- Initial table will be loaded here -->
 </div>
+
+<div class="lb-more">
+    <button id="lb-show-all" class="lb-button" type="button" style="display: none;"></button>
+</div>
+
+<p class="lb-caption">
+    <span><span class="model-tag model-tag-open"><i class="fa-solid fa-lock-open"></i></span> Open weights</span>
+    <span><span class="model-tag model-tag-verified"><i class="fa-solid fa-circle-check"></i></span> Checked by the SWE-bench team</span>
+    <span>% Resolved is the share of task instances solved</span>
+    <a href="viewer.html">Analyze results in detail <i class="fa-solid fa-arrow-right"></i></a>
+</p>
 
 <script type="application/json" id="leaderboard-data">
     {{ leaderboards | tojson }}
@@ -108,7 +142,7 @@
             </div>
             <div class="mt-2 chart-container">
                 <canvas id="compare-chart"></canvas>
-                <div id="compare-empty" class="text-muted mt-2">Select models via the checkboxes, then click <em>Compare results</em>.</div>
+                <div id="compare-empty" class="text-muted mt-2">Tick entries in the table, then click <em>Compare</em>.</div>
             </div>
         </div>
     </div>
@@ -125,7 +159,7 @@
             <button class="modal-close" aria-label="Close" data-close="true"><i class="fa fa-times"></i></button>
         </div>
         <div class="modal-body">
-            <p class="mb-3">Select at least one model using the checkboxes in the first columns, or click one of the following buttons for a pre-defined selection.</p>
+            <p class="mb-3">Tick the entries you want in the table, or use a quick selection.</p>
             <p class="mb-2 fw-medium">Quick select:</p>
             <div class="d-flex gap-2 flex-wrap">
                 <button id="select-top-10" class="button button-primary" type="button">Select top 10</button>
@@ -138,17 +172,6 @@
 </div>
 
 <div class="leaderboard-notes">
-    <p class="benchmark-cards-note">Each entry reports <b>% Resolved</b>, the percentage of task instances solved.</p>
-    <ul class="leaderboard-legend">
-        <li>
-            <span class="model-tag model-tag-open"><i class="fa-solid fa-lock-open"></i></span>
-            Open-weights model
-        </li>
-        <li>
-            <span class="model-tag model-tag-verified"><i class="fa-solid fa-circle-check"></i></span>
-            Run performed or directly checked by the SWE-bench team
-        </li>
-    </ul>
     <div class="benchmark-cards">
         <div class="benchmark-card">
             <div class="benchmark-card-header">

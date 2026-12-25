@@ -165,6 +165,37 @@ function boardSupportsCompare() {
     return true;
 }
 
+// Checkboxes only appear once you start picking entries to compare
+let selectingRows = false;
+
+function setRowSelecting(on) {
+    selectingRows = !!on;
+    const cancel = document.getElementById('compare-cancel');
+    if (cancel) cancel.style.display = selectingRows ? '' : 'none';
+    const leaderboard = currentLeaderboardName ? findLeaderboard(currentLeaderboardName) : null;
+    if (leaderboard) renderLeaderboardTable(leaderboard);
+    updateCompareLabel();
+}
+
+function isRowSelecting() {
+    return selectingRows;
+}
+
+function updateCompareLabel() {
+    const label = document.getElementById('compare-btn-label');
+    if (!label) return;
+    if (!selectingRows) {
+        label.textContent = 'Compare';
+        return;
+    }
+    const n = document.querySelectorAll('#leaderboard-container input.row-select:checked').length;
+    label.textContent = n ? `Compare ${n} selected` : 'Pick entries to compare';
+}
+
+window.setRowSelecting = setRowSelecting;
+window.isRowSelecting = isRowSelecting;
+window.updateCompareLabel = updateCompareLabel;
+
 // Cost, trajectories and a harness version are only reported by mini-SWE-agent
 // runs, so those columns appear exactly when the view is narrowed to that agent.
 function showsHarnessColumns(leaderboard) {
@@ -180,11 +211,35 @@ function visibleResults(leaderboard) {
     return leaderboard.results.filter(item => !item.warning);
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+    return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}` : (iso || '');
+}
+
+// The submission's own mark. mini-SWE-agent runs also list the mini icon, which
+// the Agent column (or the Bash only view) already conveys.
+function rowLogo(item) {
+    const logos = (item.logo || []).filter(url => url && !/mini-icon\.svg$/.test(url));
+    return logos[0] || '';
+}
+
+function firstSite(item) {
+    return Array.isArray(item.site) ? item.site[0] : item.site;
+}
+
 function renderLeaderboardTable(leaderboard) {
     const container = document.getElementById('leaderboard-container');
     const withHarness = showsHarnessColumns(leaderboard);
-    const withSelect = boardSupportsCompare(leaderboard);
+    const withSelect = selectingRows;
+    const withAgent = !withHarness;
     const unfiltered = visibleResults(leaderboard);
+
+    // Re-rendering (sorting, column changes) must not drop a selection in progress
+    const checked = new Set(
+        Array.from(container.querySelectorAll('input.row-select:checked')).map(cb => cb.getAttribute('data-model'))
+    );
 
     // Rank reflects the score, not whichever column is currently sorted. Keyed by
     // the entry itself: submission names are not unique (several products have
@@ -199,48 +254,54 @@ function renderLeaderboardTable(leaderboard) {
         .slice()
         .sort((a, b) => sortItems(a, b, sortState.field, sortState.direction));
 
-    // Scale the inline progress bars against the best score in this leaderboard
-    const maxResolved = results.reduce((max, item) => Math.max(max, parseFloat(item.resolved) || 0), 0) || 100;
-
     const displayNames = buildDisplayNames(results);
     const modelName = item => item.model_display || displayNames.get(item.name) || item.name;
-    const columnCount = 5 + (withSelect ? 1 : 0) + (withHarness ? 3 : 1);
+    const columnCount = 4 + (withSelect ? 1 : 0) + (withAgent ? 1 : 0) + (withHarness ? 3 : 0);
 
-    // The table uses a fixed layout so the narrow columns keep their width no
-    // matter how many other columns are on screen. Every column is sized here
-    // except Model, which is left auto and therefore absorbs the leftover space.
+    // Fixed layout: every column is sized here except Model, which takes the rest
     const colgroup = [
         withSelect ? '<col class="cw-select">' : '',
         '<col class="cw-rank">',
         '<col>',
-        '<col class="cw-agent">',
+        withAgent ? '<col class="cw-agent">' : '',
         '<col class="cw-resolved">',
         withHarness ? '<col class="cw-cost">' : '',
         withHarness ? '<col class="cw-trajs">' : '',
-        '<col class="cw-org">',
         '<col class="cw-date">',
-        withHarness ? '<col class="cw-release">' : '<col class="cw-site">'
+        withHarness ? '<col class="cw-release">' : ''
     ].join('');
+
+    const logoCell = item => {
+        const logo = rowLogo(item);
+        return logo
+            ? `<img src="${escapeAttr(logo)}" alt="" class="org-logo" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'), {className: 'org-placeholder org-placeholder-${placeholderColour(item)}', textContent: '${placeholderInitial(item)}'}))">`
+            : `<span class="org-placeholder org-placeholder-${placeholderColour(item)}" aria-hidden="true">${placeholderInitial(item)}</span>`;
+    };
+
+    const agentCell = item => {
+        const site = firstSite(item);
+        const name = escapeAttr(item.agent || '—');
+        return site
+            ? `<a class="agent-name" href="${escapeAttr(site)}" target="_blank" rel="noopener noreferrer">${name}</a>`
+            : `<span class="agent-name">${name}</span>`;
+    };
 
     const tableHtml = `
         <div class="tabcontent active" id="leaderboard-${leaderboard.name}">
-            <div class="table-responsive">
-                <table class="table scrollable data-table ${withSelect ? 'has-select-col' : ''}" data-harness="${withHarness}">
+            <div class="lb-table-wrap">
+                <table class="lb-table" data-harness="${withHarness}">
                     <colgroup>${colgroup}</colgroup>
                     <thead>
                         <tr>
                             ${withSelect ? '<th class="select-col"><input type="checkbox" id="select-all-checkbox" aria-label="Select all models" title="Select all visible models"></th>' : ''}
                             <th class="col-rank">#</th>
                             <th class="sortable col-model" data-sort="model">Model</th>
-                            <th class="sortable col-agent" data-sort="agent">Agent</th>
-                            <th class="sortable col-resolved" data-sort="resolved">% Resolved</th>
-                            ${withHarness ? '<th class="sortable" data-sort="instance_cost" title="Average cost per task instance in the benchmark">Avg. $</th>' : ''}
-                            ${withHarness ? '<th class="sortable" data-sort="trajs_docent">Trajs</th>' : ''}
-                            <th class="sortable col-org" data-sort="org">Org</th>
-                            <th class="sortable" data-sort="date">Date</th>
-                            ${withHarness
-                                ? '<th class="sortable" data-sort="release" title="mini-swe-agent release with which the benchmark was run. Click the release to see the release note. Generally, results should be very comparable across releases.">Release</th>'
-                                : '<th class="sortable" data-sort="site">Site</th>'}
+                            ${withAgent ? '<th class="sortable col-agent" data-sort="agent">Agent</th>' : ''}
+                            <th class="sortable col-resolved" data-sort="resolved" title="Share of task instances solved">% Resolved</th>
+                            ${withHarness ? '<th class="sortable col-num" data-sort="instance_cost" title="Average cost per task instance">Avg. cost</th>' : ''}
+                            ${withHarness ? '<th class="sortable col-center" data-sort="trajs_docent" title="Agent trajectories">Trajs</th>' : ''}
+                            <th class="sortable col-date" data-sort="date">Date</th>
+                            ${withHarness ? '<th class="sortable col-release" data-sort="release" title="mini-SWE-agent release the run used. Results are generally comparable across releases.">Version</th>' : ''}
                         </tr>
                     </thead>
                     <tbody>
@@ -257,45 +318,34 @@ function renderLeaderboardTable(leaderboard) {
                                     data-resolved="${parseFloat(item.resolved) || 0}"
                                     data-tags="${item.tags ? escapeAttr(item.tags.join(',')) : ''}"
                                 >
-                                    ${withSelect ? `<td class="select-col centered-text"><input type="checkbox" class="row-select" aria-label="Select ${escapeAttr(modelName(item))}" data-model="${escapeAttr(item.name)}" data-resolved="${parseFloat(item.resolved).toFixed(2)}" data-cost="${item.instance_cost != null && !isNaN(item.instance_cost) ? item.instance_cost : ''}"></td>` : ''}
+                                    ${withSelect ? `<td class="select-col"><input type="checkbox" class="row-select" aria-label="Select ${escapeAttr(modelName(item))}" data-model="${escapeAttr(item.name)}" data-resolved="${parseFloat(item.resolved).toFixed(2)}" data-cost="${item.instance_cost != null && !isNaN(item.instance_cost) ? item.instance_cost : ''}" ${checked.has(item.name) ? 'checked' : ''}></td>` : ''}
                                     <td class="rank-cell">${ranks.get(item) || ''}</td>
                                     <td class="model-cell">
                                         <div class="model-cell-inner">
-                                            <span class="model-name fw-medium">${modelName(item)}</span>
+                                            ${logoCell(item)}
+                                            <span class="model-name">${modelName(item)}</span>
                                             ${item.reasoning_effort ? `<span class="model-effort" title="Reasoning effort">${item.reasoning_effort}</span>` : ''}
                                             ${item.os_model ? '<span class="model-tag model-tag-open" title="Open-weights model" aria-label="Open-weights model"><i class="fa-solid fa-lock-open"></i></span>' : ''}
                                             ${!withHarness && item.checked ? '<span class="model-tag model-tag-verified" title="The agent run was performed by or directly checked by the SWE-bench team" aria-label="Checked by the SWE-bench team"><i class="fa-solid fa-circle-check"></i></span>' : ''}
                                         </div>
                                     </td>
-                                    <td class="agent-cell"><span class="agent-name">${item.agent || '—'}</span></td>
+                                    ${withAgent ? `<td class="agent-cell">${agentCell(item)}</td>` : ''}
                                     <td class="resolved-cell">
-                                        <span class="resolved-meter">
-                                            <span class="resolved-value">${parseFloat(item.resolved).toFixed(2)}</span>
-                                            <span class="resolved-track"><span class="resolved-fill" style="width: ${((parseFloat(item.resolved) || 0) / maxResolved * 100).toFixed(1)}%"></span></span>
-                                        </span>
+                                        <span class="resolved-value">${parseFloat(item.resolved).toFixed(2)}</span>
                                     </td>
-                                    ${withHarness ? `<td class="text-right"><span class="number">${item.instance_cost !== null && item.instance_cost !== undefined && item.instance_cost !== 0 && !isNaN(item.instance_cost) ? '$' + parseFloat(item.instance_cost).toFixed(2) : ''}</span></td>` : ''}
-                                    ${withHarness ? `<td class="centered-text text-center">
-                                        ${item.trajs_docent && item.trajs_docent !== false ? `<a href="${item.trajs_docent}" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i></a>` : '<span class="text-muted">-</span>'}
+                                    ${withHarness ? `<td class="num-cell">${item.instance_cost !== null && item.instance_cost !== undefined && item.instance_cost !== 0 && !isNaN(item.instance_cost) ? '$' + parseFloat(item.instance_cost).toFixed(2) : '<span class="text-muted">—</span>'}</td>` : ''}
+                                    ${withHarness ? `<td class="center-cell">
+                                        ${item.trajs_docent && item.trajs_docent !== false ? `<a href="${item.trajs_docent}" target="_blank" rel="noopener noreferrer" title="View trajectories"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : '<span class="text-muted">—</span>'}
                                     </td>` : ''}
-                                    <td class="org-cell">
-                                        ${item.logo && item.logo.length > 0 ? `
-                                            <div class="org-logos">
-                                                ${item.logo.map(logoUrl => `<img src="${escapeAttr(logoUrl)}" alt="" class="org-logo" loading="lazy" onerror="this.remove()">`).join('')}
-                                            </div>
-                                        ` : `<span class="org-placeholder org-placeholder-${placeholderColour(item)}" aria-hidden="true">${placeholderInitial(item)}</span>`}
-                                    </td>
-                                    <td><span class="label-date text-muted">${item.date}</span></td>
+                                    <td class="date-cell">${formatDate(item.date)}</td>
                                     ${withHarness
-                                        ? `<td><span class="text-muted font-mono">${item['mini-swe-agent_version'] && item['mini-swe-agent_version'] !== '0.0.0' ? `<a href="https://github.com/SWE-agent/mini-swe-agent/tree/v${item['mini-swe-agent_version']}" target="_blank" rel="noopener noreferrer">${item['mini-swe-agent_version']}</a>` : (item['mini-swe-agent_version'] || '-')}</span></td>`
-                                        : `<td class="centered-text text-center">
-                                        ${item.site ? `<a href="${item.site}" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i></a>` : '<span class="text-muted">-</span>'}
-                                    </td>`}
+                                        ? `<td class="release-cell">${item['mini-swe-agent_version'] && item['mini-swe-agent_version'] !== '0.0.0' ? `<a href="https://github.com/SWE-agent/mini-swe-agent/tree/v${item['mini-swe-agent_version']}" target="_blank" rel="noopener noreferrer">${item['mini-swe-agent_version']}</a>` : (item['mini-swe-agent_version'] || '—')}</td>`
+                                        : ''}
                                 </tr>
                             `).join('')}
                         <tr class="no-results" style="display: none;">
-                            <td colspan="${columnCount}" class="text-center">
-                                No entries match the selected filters. Try adjusting your filters.
+                            <td colspan="${columnCount}">
+                                No entries match. Try a different search or fewer filters.
                             </td>
                         </tr>
                     </tbody>
@@ -305,6 +355,7 @@ function renderLeaderboardTable(leaderboard) {
     `;
 
     container.innerHTML = tableHtml;
+    container.classList.toggle('selecting', withSelect);
     loadedLeaderboards.add(leaderboard.name);
 
     updateSortIndicators();
@@ -314,6 +365,9 @@ function renderLeaderboardTable(leaderboard) {
         attachSelectAllHandler(leaderboard.name);
         updateSelectAllCheckbox();
     }
+
+    // Re-apply search, filters and the top-N cut to the fresh rows
+    if (typeof updateTable === 'function') updateTable();
 }
 
 function attachSortHandlers(leaderboardName) {
@@ -381,6 +435,7 @@ function attachSelectAllHandler(leaderboardName) {
         visibleCheckboxes.forEach(cb => {
             cb.checked = isChecked;
         });
+        updateCompareLabel();
         
         // Trigger chart update if modal is open
         if (document.getElementById('compare-modal')?.classList.contains('show')) {
@@ -392,15 +447,6 @@ function attachSelectAllHandler(leaderboardName) {
         }
     });
     
-    // Listen for changes to individual checkboxes to update select-all state
-    const container = document.getElementById('leaderboard-container');
-    if (container) {
-        container.addEventListener('change', (e) => {
-            if (e.target && e.target.classList.contains('row-select')) {
-                updateSelectAllCheckbox();
-            }
-        });
-    }
 }
 
 function updateSelectAllCheckbox() {
@@ -441,6 +487,13 @@ window.updateSelectAllCheckbox = updateSelectAllCheckbox;
 
 let currentLeaderboardName = null;
 
+function closeMoreMenu() {
+    const menu = document.getElementById('lb-more-menu');
+    const toggle = document.getElementById('lb-more-toggle');
+    if (menu) menu.hidden = true;
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+}
+
 function findLeaderboard(name) {
     const data = loadLeaderboardData();
     if (!data) return null;
@@ -452,6 +505,11 @@ function openLeaderboard(leaderboardName) {
     if (!leaderboard) return;
 
     currentLeaderboardName = leaderboardName;
+
+    // A selection belongs to one board, so switching tabs ends it
+    selectingRows = false;
+    const cancel = document.getElementById('compare-cancel');
+    if (cancel) cancel.style.display = 'none';
 
     if (typeof applyDefaultFilters === 'function') {
         applyDefaultFilters(leaderboardName);
@@ -469,8 +527,16 @@ function openLeaderboard(leaderboardName) {
         activeButton.classList.add('active');
     }
 
+    // A board picked from the "More" menu takes over that button's label
+    const moreToggle = document.getElementById('lb-more-toggle');
+    const moreLabel = document.getElementById('lb-more-label');
+    const inMore = !!(activeButton && activeButton.closest('#lb-more-menu'));
+    if (moreToggle) moreToggle.classList.toggle('active', inMore);
+    if (moreLabel) moreLabel.textContent = inMore ? activeButton.textContent : 'More';
+    closeMoreMenu();
+
     if (typeof updateLeaderboardDescription === 'function') {
-        updateLeaderboardDescription(leaderboardName);
+        updateLeaderboardDescription(leaderboardName, leaderboard);
     }
 
     if (typeof rebuildFilterFacets === 'function') {
@@ -485,11 +551,7 @@ function openLeaderboard(leaderboardName) {
         setTimeout(updateTable, 0);
     }
 
-
-    const compareBtn = document.getElementById('compare-btn');
-    if (compareBtn) {
-        compareBtn.style.display = boardSupportsCompare(leaderboard) ? '' : 'none';
-    }
+    updateCompareLabel();
 }
 
 // Re-render when the filter selection changes the set of columns that apply
@@ -499,7 +561,7 @@ function refreshLeaderboardColumns() {
     if (!leaderboard) return false;
 
     const container = document.getElementById('leaderboard-container');
-    const table = container ? container.querySelector('.data-table') : null;
+    const table = container ? container.querySelector('.lb-table') : null;
     const rendered = table ? table.getAttribute('data-harness') === 'true' : false;
     if (rendered === showsHarnessColumns(leaderboard)) return false;
 
@@ -532,6 +594,36 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
+    const container = document.getElementById('leaderboard-container');
+    if (container) {
+        container.addEventListener('change', (e) => {
+            if (e.target && e.target.classList.contains('row-select')) {
+                updateSelectAllCheckbox();
+                updateCompareLabel();
+            }
+        });
+    }
+
+    const cancel = document.getElementById('compare-cancel');
+    if (cancel) cancel.addEventListener('click', () => setRowSelecting(false));
+
+    const moreToggle = document.getElementById('lb-more-toggle');
+    const moreMenu = document.getElementById('lb-more-menu');
+    if (moreToggle && moreMenu) {
+        moreToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const open = moreMenu.hidden;
+            moreMenu.hidden = !open;
+            moreToggle.setAttribute('aria-expanded', String(open));
+        });
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.lb-more-tabs')) closeMoreMenu();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeMoreMenu();
+        });
+    }
+
     const tabLinks = document.querySelectorAll('.tablinks');
     tabLinks.forEach(tab => {
         tab.addEventListener('click', function() {

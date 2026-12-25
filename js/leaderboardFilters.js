@@ -60,6 +60,13 @@ const BASH_ONLY_VALUE = 'mini-SWE-agent';
 
 let openCategory = null;
 
+// Free-text search over model, agent and org names
+let searchTerm = '';
+
+// Long boards show their top rows until you ask for the rest (per board)
+const COLLAPSED_ROWS = 25;
+const expandedBoards = new Set();
+
 function isBashOnlyPreset() {
     if (selectedFilters.size !== 1) return false;
     const agents = selectedFilters.get(BASH_ONLY_CATEGORY);
@@ -118,7 +125,7 @@ function activeTableRows() {
     const container = document.getElementById('leaderboard-container');
     const active = container ? container.querySelector('.tabcontent.active') : null;
     if (!active) return [];
-    return Array.from(active.querySelectorAll('.data-table tbody tr:not(.no-results)'));
+    return Array.from(active.querySelectorAll('.lb-table tbody tr:not(.no-results)'));
 }
 
 function rowValues(row, category) {
@@ -164,7 +171,17 @@ function facetValues(category, rows) {
     return values.map(value => ({ value, count: counts.get(value) }));
 }
 
+function rowMatchesSearch(row) {
+    if (!searchTerm) return true;
+    const haystack = ['data-model', 'data-agent', 'data-model-org', 'data-agent-org', 'data-effort']
+        .map(attr => row.getAttribute(attr) || '')
+        .join(' ')
+        .toLowerCase();
+    return searchTerm.split(/\s+/).every(word => haystack.includes(word));
+}
+
 function rowMatchesFilters(row) {
+    if (!rowMatchesSearch(row)) return false;
     for (const category of FILTER_CATEGORIES) {
         const selected = selectedFilters.get(category.key);
         if (!selected || selected.size === 0) continue;
@@ -205,7 +222,9 @@ function updateTable() {
         if (show) visible++;
     });
 
-    renumberRanks(rows.filter(row => row.style.display !== 'none'));
+    const shown = rows.filter(row => row.style.display !== 'none');
+    renumberRanks(shown);
+    applyRowCut(shown);
 
     const container = document.getElementById('leaderboard-container');
     const active = container ? container.querySelector('.tabcontent.active') : null;
@@ -219,6 +238,23 @@ function updateTable() {
     }
     renderFilterChips();
     updateBashOnlyToggle();
+}
+
+// Hide everything past the first COLLAPSED_ROWS matches, in table order, behind a
+// "Show all" button. Hidden by class rather than style.display, so the rows still
+// count as matches (quick selections, select-all) and the cut is easy to undo.
+function applyRowCut(shown) {
+    const expanded = expandedBoards.has(activeBoard) || shown.length <= COLLAPSED_ROWS + 5;
+    shown.forEach((row, index) => row.classList.toggle('row-overflow', !expanded && index >= COLLAPSED_ROWS));
+    rowsBeyondCut(shown.length, expanded);
+}
+
+function rowsBeyondCut(total, expanded) {
+    const button = document.getElementById('lb-show-all');
+    if (!button) return;
+    const collapsible = total > COLLAPSED_ROWS + 5;
+    button.style.display = collapsible ? '' : 'none';
+    button.textContent = expanded ? `Show top ${COLLAPSED_ROWS}` : `Show all ${total} entries`;
 }
 
 /* ------------------------------------------------------------------ menu ---- */
@@ -322,6 +358,12 @@ function renderFilterChips() {
     if (!holder) return;
 
     const chips = [];
+    // The Bash only toggle already shows this selection
+    if (BASH_ONLY_BOARDS.has(activeBoard) && isBashOnlyPreset()) {
+        holder.innerHTML = '';
+        holder.style.display = 'none';
+        return;
+    }
     FILTER_CATEGORIES.forEach(category => {
         const selected = selectedFilters.get(category.key);
         if (!selected || !selected.size) return;
@@ -444,6 +486,31 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    const search = document.getElementById('lb-search');
+    if (search) {
+        search.addEventListener('input', e => {
+            searchTerm = e.target.value.trim().toLowerCase();
+            updateTable();
+        });
+    }
+
+    const showAll = document.getElementById('lb-show-all');
+    if (showAll) {
+        showAll.addEventListener('click', () => {
+            const wasExpanded = expandedBoards.has(activeBoard);
+            if (wasExpanded) {
+                expandedBoards.delete(activeBoard);
+            } else {
+                expandedBoards.add(activeBoard);
+            }
+            updateTable();
+            // Collapsing from far down the page: bring the table back into view
+            if (wasExpanded) {
+                document.getElementById('filter-bar')?.scrollIntoView({ block: 'start' });
+            }
+        });
+    }
+
     const chips = document.getElementById('filter-chips');
     if (chips) {
         chips.addEventListener('click', e => {
@@ -462,25 +529,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* ----------------------------------------------------------- description ---- */
 
-function updateLeaderboardDescription(leaderboardName) {
+function updateLeaderboardDescription(leaderboardName, leaderboard) {
     const textContainer = document.getElementById('leaderboard-description-text');
     if (!textContainer) return;
 
     const descriptions = {
-        'lite': '<em>Lite</em> is a subset of 300 instances for less costly evaluation (<a href="lite.html">details</a>)',
-        // One description regardless of the filters, so it does not shift under you
-        'verified': '<em>Verified</em> is a human-filtered subset of 500 instances ' +
-            '(<a href="https://openai.com/index/introducing-swe-bench-verified/">details</a>). ' +
-            'Defaults to <a href="/bash-only"><i>bash-only</i></a> setting ' +
-            '(run with <a href="https://github.com/SWE-agent/mini-swe-agent">mini-SWE-agent</a>).',
-        'test': '<em>Full</em> is a large benchmark made of 2294 instances (<a href="original.html">details</a>)',
-        'multimodal': '<em>Multimodal</em> features issues with visual elements (<a href="multimodal.html">details</a>). ' +
-            'V2 retains 480 tasks selected for reproducible evaluation.',
-        'multilingual': '<em>Multilingual</em> spans 300 instances across 9 programming languages ' +
-            '(<a href="multilingual.html">details</a>).'
+        'verified': '500 human-validated tasks &middot; bash-only view by default: every model run with <a href="https://github.com/SWE-agent/mini-swe-agent">mini-SWE-agent</a> &middot; <a href="verified.html">About</a>',
+        'multimodal': '480 tasks with visual elements &middot; <a href="multimodal.html">About</a>',
+        'multilingual': '300 tasks across 9 programming languages &middot; <a href="multilingual.html">About</a>',
+        'lite': '300-task subset for cheaper evaluation &middot; <a href="lite.html">About</a>',
+        'test': 'The full benchmark, 2,294 tasks &middot; <a href="original.html">About</a>'
     };
 
     textContainer.innerHTML = descriptions[(leaderboardName || '').toLowerCase()] || '';
+
+    const updated = document.getElementById('leaderboard-updated');
+    if (updated) {
+        const dates = ((leaderboard && leaderboard.results) || [])
+            .filter(item => !item.warning && item.date)
+            .map(item => item.date)
+            .sort();
+        const latest = dates[dates.length - 1];
+        updated.textContent = latest && typeof formatDate === 'function' ? `Updated ${formatDate(latest)}` : '';
+    }
 }
 
 window.updateLeaderboardDescription = updateLeaderboardDescription;
