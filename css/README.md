@@ -6,7 +6,7 @@ Later files win ties, so keep that order in mind when overriding.
 ```
 css/
 |– main.css          # Entry point: @imports everything below
-|– core.css          # normalize + DM Sans, design tokens (:root), dark-mode tokens, base elements
+|– core.css          # normalize + Figtree, design tokens (:root), dark-mode tokens, base elements
 |– layout.css        # Container, page header, sidebar, mobile header, footer
 |– components.css    # Tables, buttons, citations, copy buttons, theme-toggle icon
 |– pages.css         # Page-specific styles (tabs, news timeline, contact, Lite images, ...)
@@ -15,7 +15,7 @@ css/
 |– leaderboard.css   # Leaderboard table, filters, benchmark cards
 |– viewer.css        # Results viewer page
 |– vendors/          # normalize.css
-`– dmsans/           # DM Sans font files
+`– figtree/          # Figtree font files
 ```
 
 ## Design tokens

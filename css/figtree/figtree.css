@@ -1,0 +1,16 @@
+/* Figtree variable font (SIL OFL 1.1, see OFL.txt) */
+@font-face {
+  font-family: 'Figtree';
+  src: url('Figtree-Variable.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Figtree';
+  src: url('Figtree-Italic-Variable.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: italic;
+  font-display: swap;
+}

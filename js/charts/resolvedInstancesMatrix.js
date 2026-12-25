@@ -180,7 +180,7 @@ function renderResolvedInstancesMatrix(ctx, selected, colors, backgroundPlugin, 
         tooltip.style.padding = '8px 12px';
         tooltip.style.borderRadius = '4px';
         tooltip.style.fontSize = '12px';
-        tooltip.style.fontFamily = 'sans-serif';
+        tooltip.style.fontFamily = 'inherit';
         tooltip.style.pointerEvents = 'none';
         tooltip.style.zIndex = '10000';
         tooltip.style.display = 'none';
@@ -201,7 +201,7 @@ function renderResolvedInstancesMatrix(ctx, selected, colors, backgroundPlugin, 
         zoomOutBtn.style.padding = '6px 12px';
         zoomOutBtn.style.borderRadius = '4px';
         zoomOutBtn.style.fontSize = '12px';
-        zoomOutBtn.style.fontFamily = 'sans-serif';
+        zoomOutBtn.style.fontFamily = 'inherit';
         zoomOutBtn.style.cursor = 'pointer';
         zoomOutBtn.style.zIndex = '10001';
         zoomOutBtn.style.display = 'none';

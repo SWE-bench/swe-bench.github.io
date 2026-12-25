@@ -1,8 +1,8 @@
 /* Normalize (from vendors) */
 @import 'vendors/normalize.css';
 
-/* DM Sans Font */
-@import 'dmsans/dmsans.css';
+/* Figtree font */
+@import 'figtree/figtree.css';
 
 /**
  * Design tokens and CSS variables
@@ -63,7 +63,7 @@
   --table-border: var(--gray-200);
   
   /* Typography */
-  --font-primary: 'DM-Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-primary: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   
   /* Sizes (in rem for better scaling) */
