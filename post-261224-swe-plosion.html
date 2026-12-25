@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The SWE-plosion - SWE-bench Blog</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-H9XFCMDPNS"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-H9XFCMDPNS");
+    </script>
+    <script>
+      // Initialize theme immediately to prevent flash
+      (function() {
+        const storedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
+          document.documentElement.classList.add('dark-mode');
+        }
+      })();
+    </script>
+    
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="css/swe-plosion.css">
+    
+
+</head>
+<body class="">
+    <div class="sidebar-overlay"></div>
+<header class="mobile-header">
+    <a href="/" class="mobile-logo"><img src="img/swe-llama.svg" alt="SWE-bench logo" class="sidebar-logo-icon">SWE-bench</a>
+    <button class="sidebar-opener" aria-label="Open menu">
+        <i class="fas fa-bars"></i>
+    </button>
+</header>
+
+<aside class="sidebar" aria-label="Sidebar">
+    <div class="sidebar-header">
+         <a href="/" class="sidebar-logo"><img src="img/swe-llama.svg" alt="SWE-bench logo" class="sidebar-logo-icon">SWE-bench</a>
+         <button class="mobile-nav-toggle" aria-label="Close menu">
+             <i class="fas fa-times"></i>
+         </button>
+    </div>
+    <nav class="sidebar-nav">
+        <ul>
+            <li><a href="index.html" class="nav-link" data-page="index">Leaderboards</a></li>
+            <li class="nav-section-title">Benchmarks</li>
+            <li><a href="original.html" class="nav-link" data-page="original">SWE-bench</a></li>
+            <li><a href="verified.html" class="nav-link" data-page="verified">SWE-bench Verified</a></li>
+            <li><a href="multilingual.html" class="nav-link" data-page="multilingual">SWE-bench Multilingual</a></li>
+            <li><a href="multimodal.html" class="nav-link" data-page="multimodal">SWE-bench Multimodal</a></li>
+            <li><a href="lite.html" class="nav-link" data-page="lite">SWE-bench Lite</a></li>
+            <li class="nav-section-title">About</li>
+            <li><a href="https://openreview.net/pdf?id=VTF8yNQM66" class="nav-link" data-page="paper">Paper <i class="fas fa-external-link-alt"></i></a></li>
+            <li><a href="https://swebench.com/SWE-bench/" class="nav-link" data-page="docs">Docs <i class="fas fa-external-link-alt"></i></a></li>
+            <li><a href="blog.html" class="nav-link" data-page="blog">Blog</a></li>
+            <li><a href="citations.html" class="nav-link" data-page="citations">Citations</a></li>
+            <li><a href="press.html" class="nav-link" data-page="press">Press</a></li>
+            <li><a href="submit.html" class="nav-link" data-page="submit">Submit</a></li>            
+            <li class="nav-section-title">SWE-bench Family</li>
+            <li><a href="https://codeclash.ai/" class="nav-link" data-page="codeclash"><img src="img/codeclash.svg" alt="CodeClash icon" class="sidebar-family-icon">CodeClash <i class="fas fa-external-link-alt"></i></a></li>
+            <li><a href="https://mini-swe-agent.com/" class="nav-link" data-page="mini-swe-agent"><img src="img/mini-icon.svg" alt="mini-SWE-agent icon" class="sidebar-family-icon">mini-SWE-agent <i class="fas fa-external-link-alt"></i></a></li>
+            <li><a href="https://programbench.com/" class="nav-link" data-page="programbench"><img src="img/programbench-icon.png" alt="ProgramBench icon" class="sidebar-family-icon">ProgramBench <i class="fas fa-external-link-alt"></i></a></li>
+            <li><a href="https://swe-agent.com/latest/" class="nav-link" data-page="swe-agent"><img src="img/swe-agent-icon.svg" alt="SWE-agent icon" class="sidebar-family-icon">SWE-agent <span class="nav-note">(legacy)</span> <i class="fas fa-external-link-alt"></i></a></li>
+            <li><a href="https://swebench.com/sb-cli/" class="nav-link" data-page="sb-cli"><img src="img/sb-cli-icon.svg" alt="SWE-bench CLI icon" class="sidebar-family-icon">SWE-bench CLI <i class="fas fa-external-link-alt"></i></a></li>
+            <li><a href="https://swe-rex.com/latest/" class="nav-link" data-page="swe-rex"><img src="img/swe-rex-icon.svg" alt="SWE-ReX icon" class="sidebar-family-icon">SWE-ReX <i class="fas fa-external-link-alt"></i></a></li>
+            <li><a href="https://swesmith.com/" class="nav-link" data-page="swe-smith"><img src="img/swe-smith-icon.svg" alt="SWE-smith icon" class="sidebar-family-icon">SWE-smith <i class="fas fa-external-link-alt"></i></a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="https://github.com/swe-bench/SWE-bench" target="_blank" rel="noopener noreferrer" aria-label="SWE-bench on GitHub">
+            <i class="fab fa-github"></i>
+        </a>
+        &nbsp;
+        <a href="https://www.youtube.com/@SWE-bench" target="_blank" rel="noopener noreferrer" aria-label="SWE-bench on YouTube">
+            <i class="fab fa-youtube"></i>
+        </a>
+        &nbsp;
+        <a href="https://twitter.com/SWEbench" target="_blank" rel="noopener noreferrer" aria-label="SWE-bench on Twitter">
+            <i class="fab fa-twitter"></i>
+        </a>
+        &nbsp;
+        <a href="https://join.slack.com/t/swe-bench/shared_invite/zt-3rljl10bn-WED_gNRuFQu6YcILJMgeSw" target="_blank" rel="noopener noreferrer" aria-label="Join the SWE-bench Slack">
+            <i class="fab fa-slack"></i>
+        </a>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
+            <i class="fas fa-moon"></i>
+        </button>
+    </div>
+</aside>
+    
+    <div class="main-content">
+        
+    <header class="page-header">
+        <div class="container">
+            <h1>The SWE-plosion</h1>
+            <p>
+                2026-12-24
+                 &bull; by John Yang
+                
+            </p>
+        </div>
+    </header>
+
+
+    <div class="container">
+        <div class="blog-content prose">
+            <p>When we released SWE-bench in October 2023, it was one benchmark. Three years later, "SWE" has become a prefix (and suffix) for a whole research area: new benchmarks, training environments, RL recipes, and agent scaffolds.</p>
+<p>Below is every work we could find whose name contains "SWE" on purpose, from SWE-agent and SWE-bench Verified to SWE-sweep and SWE-Together. Each dot is one work, stacked in the month it was first released. Hover to light up its family, click to read about it, drag the slider to travel through time, or hit Surprise me.</p>
+<div id="swe-plosion" markdown="0">
+<div class="swe-stats">
+<div class="swe-stat"><span class="swe-stat-value" data-stat="total">–</span><span class="swe-stat-label" data-stat="total-label">SWE-named works</span></div>
+<div class="swe-stat"><span class="swe-stat-value" data-stat="year">–</span><span class="swe-stat-label" data-stat="year-label"></span></div>
+<div class="swe-stat"><span class="swe-stat-value" data-stat="peak">–</span><span class="swe-stat-label" data-stat="peak-label"></span></div>
+</div>
+<div class="swe-frame">
+<div class="swe-controls">
+<div class="swe-legend" aria-label="Filter by category"></div>
+<div class="swe-actions">
+<input class="swe-search" type="search" placeholder="Search names, titles, authors" aria-label="Search works">
+<button type="button" class="swe-btn swe-random"><i class="fa-solid fa-dice"></i><span>Surprise me</span></button>
+<button type="button" class="swe-btn swe-play"><i class="fa-solid fa-rotate-left"></i><span>Replay</span></button>
+</div>
+</div>
+<div class="swe-chart-frame">
+<div class="swe-chart"></div>
+<div class="swe-tooltip" role="tooltip" hidden></div>
+</div>
+<div class="swe-scrubber">
+<input class="swe-slider" type="range" min="0" max="0" value="0" step="1" aria-label="Show works released through month">
+<span class="swe-slider-label"></span>
+</div>
+<div class="swe-card" tabindex="-1" aria-live="polite" hidden></div>
+</div>
+<p class="swe-footnote">A curated list, not an exhaustive one. It includes works named with "SWE" on purpose (SWE-X, X-SWE), not every paper that evaluates on SWE-bench. Dates are arXiv v1 where available. Inspired by <a href="https://x.com/rishi_desai2/status/2116224292803551619" target="_blank" rel="noopener noreferrer">Rishi's SWE-plosion figure</a>.</p>
+<details class="swe-table-wrap">
+<summary>All works as a table</summary>
+<table class="swe-table">
+<thead><tr><th>Date</th><th>Name</th><th>Title</th><th>Category</th></tr></thead>
+<tbody></tbody>
+</table>
+</details>
+</div>
+
+<h2>Categories</h2>
+<ul>
+<li><strong>Evaluation:</strong> benchmarks and evaluation methodology (SWE-bench Pro, SWE-Lancer, SWE-fficiency).</li>
+<li><strong>Data &amp; environments:</strong> training tasks, environment synthesis, and infrastructure (SWE-Gym, SWE-smith, SWE-rebench V2).</li>
+<li><strong>Training:</strong> RL and fine-tuning recipes, reward models, and verifiers (SWE-RL, SWE-RM, SWE-Lego).</li>
+<li><strong>Agents &amp; inference:</strong> scaffolds, test-time scaling, and context management (SWE-agent, SWE-Search, SWE-Pruner).</li>
+</ul>
+<p>Missing something? The index lives in <a href="https://github.com/SWE-bench/swe-bench.github.io/blob/master/data/swe_papers.json"><code>data/swe_papers.json</code></a>. Open a pull request to add it.</p>
+        </div>
+        
+        <hr class="post-end" />
+        <p class="text-center">
+            <a href="blog.html">&larr; Back to Blog</a>
+        </p>
+    </div>
+
+        
+        <footer class="footer" id="contact">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-info">
+                        <p class="footer-contact">
+                            <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                            Questions? Email
+                            <a href="mailto:carlosej@cs.princeton.edu,johnby@stanford.edu">carlosej@cs.princeton.edu</a>
+                            and
+                            <a href="mailto:carlosej@cs.princeton.edu,johnby@stanford.edu">johnby@stanford.edu</a>.
+                        </p>
+                        <p class="footer-copyright">&copy; 2026 SWE-bench Team. All rights reserved.</p>
+                    </div>
+                    <div class="footer-links">
+                        <a href="https://github.com/swe-bench/SWE-bench" target="_blank">GitHub</a>
+                        <a href="https://huggingface.co/collections/SWE-bench/benchmarks-68113bc99eb3a64a91ea33c9" target="_blank">HuggingFace</a>
+                        <a href="https://arxiv.org/abs/2310.06770" target="_blank">Paper</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Common JS files -->
+    <script src="js/mainResults.js"></script>
+    <script src="js/citation.js"></script>
+    <script src="js/citationFormat.js"></script>
+    
+    <script src="js/swePlosion.js"></script>
+    
+
+
+    <script>
+        function initTheme() {
+            const themeToggle = document.getElementById('theme-toggle');
+            const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+            
+            // Move dark-mode class from documentElement to body if present
+            if (document.documentElement.classList.contains('dark-mode')) {
+                document.body.classList.add('dark-mode');
+                document.documentElement.classList.remove('dark-mode');
+            }
+            
+            if (themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    document.body.classList.toggle('dark-mode');
+                    
+                    const isDarkMode = document.body.classList.contains('dark-mode');
+                    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+                });
+            }
+            
+            prefersDarkScheme.addEventListener('change', (e) => {
+                if (!localStorage.getItem('theme')) {
+                    if (e.matches) {
+                        document.body.classList.add('dark-mode');
+                    } else {
+                        document.body.classList.remove('dark-mode');
+                    }
+                }
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initTheme();
+            
+            const currentPath = window.location.pathname;
+            const currentPage = currentPath.split('/').pop().split('.')[0] || 'index';
+            
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                const linkPage = link.getAttribute('data-page');
+                if (linkPage === currentPage) {
+                    link.classList.add('active');
+                }
+                
+                if (currentPage === 'index' && window.location.hash) {
+                    const currentHash = window.location.hash.substring(1);
+                    if (linkPage === currentHash) {
+                        link.classList.add('active');
+                    }
+                }
+            });
+            
+            const sidebarOpener = document.querySelector('.sidebar-opener');
+            const sidebarCloser = document.querySelector('.sidebar .mobile-nav-toggle');
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            
+            if ((sidebarOpener || sidebarCloser) && sidebar && overlay) {
+                function toggleMenu() {
+                    sidebar.classList.toggle('open');
+                    overlay.classList.toggle('active');
+                }
+                
+                function openMenu() {
+                    sidebar.classList.add('open');
+                    overlay.classList.add('active');
+                }
+                
+                function closeMenu() {
+                    sidebar.classList.remove('open');
+                    overlay.classList.remove('active');
+                }
+                
+                if (sidebarOpener) {
+                    sidebarOpener.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        openMenu();
+                    });
+                }
+                
+                if (sidebarCloser) {
+                    sidebarCloser.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        closeMenu();
+                    });
+                }
+                
+                overlay.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    closeMenu();
+                });
+                
+                navLinks.forEach(link => {
+                    link.addEventListener('click', () => {
+                        if (sidebar.classList.contains('open')) {
+                            closeMenu();
+                        }
+                    });
+                });
+                
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                        closeMenu();
+                    }
+                });
+            }
+        });
+    </script>
+
+    
+    <!-- Optional page-specific scripts -->
+    
+</body>
+</html> 

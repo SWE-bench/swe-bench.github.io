@@ -76,6 +76,10 @@
     }
 
     function openModal() {
+        if (typeof window.isRowSelecting === 'function' && !window.isRowSelecting()) {
+            window.setRowSelecting(true);
+            return;
+        }
         const selected = getSelectedModels();
         if (!selected.length) {
             openNoSelectionModal();
@@ -130,6 +134,7 @@
         });
         
         closeNoSelectionModal();
+        if (typeof window.updateCompareLabel === 'function') window.updateCompareLabel();
         openModal();
     }
 
@@ -161,6 +166,7 @@
         });
         
         closeNoSelectionModal();
+        if (typeof window.updateCompareLabel === 'function') window.updateCompareLabel();
         openModal();
     }
 
@@ -557,13 +563,18 @@
             const active = container ? container.querySelector('.tabcontent.active') : null;
             if (!active) return;
             
+            if (typeof window.setRowSelecting === 'function' && !window.isRowSelecting()) {
+                window.setRowSelecting(true);
+            }
+            const freshActive = container.querySelector('.tabcontent.active') || active;
+
             // Deselect all first
-            const allCheckboxes = active.querySelectorAll('input.row-select');
+            const allCheckboxes = freshActive.querySelectorAll('input.row-select');
             allCheckboxes.forEach(cb => cb.checked = false);
             
             // Select the models from URL
             modelNames.forEach(modelName => {
-                const checkbox = active.querySelector(`input.row-select[data-model="${modelName}"]`);
+                const checkbox = freshActive.querySelector(`input.row-select[data-model="${modelName}"]`);
                 if (checkbox) {
                     checkbox.checked = true;
                 }
