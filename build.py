@@ -125,6 +125,10 @@ def main() -> None:
                     shutil.rmtree(dest)
                 shutil.copytree(item, dest)
     
+    # Data files fetched client-side
+    (DIST / "data").mkdir(exist_ok=True)
+    shutil.copy(ROOT / "data" / "swe_papers.json", DIST / "data" / "swe_papers.json")
+
     if (ROOT / "favicon.ico").exists():
         shutil.copy(ROOT / "favicon.ico", DIST / "favicon.ico")
     if (ROOT / "CNAME").exists():
