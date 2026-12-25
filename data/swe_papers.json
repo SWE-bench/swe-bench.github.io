@@ -69,8 +69,22 @@
    "category": "evaluation",
    "title": "Introducing SWE-bench Verified",
    "authors": [
-    "OpenAI Preparedness team",
-    "SWE-bench team"
+    "Neil Chowdhury",
+    "James Aung",
+    "Chan Jun Shern",
+    "Oliver Jaffe",
+    "Dane Sherburn",
+    "Giulio Starace",
+    "Evan Mays",
+    "Rachel Dias",
+    "Marwan Aljubeh",
+    "Mia Glaese",
+    "Carlos E. Jimenez",
+    "John Yang",
+    "Leyton Ho",
+    "Tejal Patwardhan",
+    "Kevin Liu",
+    "Aleksander Madry"
    ],
    "url": "https://openai.com/index/introducing-swe-bench-verified/",
    "source": "Blog",
@@ -158,7 +172,9 @@
    "category": "data",
    "title": "SWE-ReX: Sandboxed code execution for AI agents",
    "authors": [
-    "SWE-agent team"
+    "Kilian Lieret",
+    "Carlos E. Jimenez",
+    "John Yang"
    ],
    "url": "https://github.com/SWE-agent/SWE-ReX",
    "source": "GitHub",
@@ -410,7 +426,11 @@
    "category": "evaluation",
    "title": "SWE-bench Multilingual",
    "authors": [
-    "SWE-bench team"
+    "Kabir Khandpur",
+    "Kilian Lieret",
+    "Carlos E. Jimenez",
+    "Ofir Press",
+    "John Yang"
    ],
    "url": "https://www.swebench.com/multilingual.html",
    "source": "Website",
