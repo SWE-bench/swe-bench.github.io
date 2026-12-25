@@ -78,6 +78,9 @@ def load_blog_posts():
                 'authors': authors,
                 'categories': categories,
                 'html': page.html,
+                # Optional per-post assets, e.g. interactive figures
+                'extra_css': page.meta.get('extra_css', []),
+                'extra_js': page.meta.get('extra_js', []),
             }
             # "[Project] Title" -> tag + short title for the blog list
             m = re.match(r'\[([^\]]+)\]\s*(.*)', title)

@@ -4,6 +4,8 @@
 
 {% block head_extra %}
     <link rel="icon" href="favicon.ico" type="image/x-icon">
+    {% for href in post.extra_css %}<link rel="stylesheet" href="{{ href }}">
+    {% endfor %}
 {% endblock %}
 
 {% block content %}
@@ -29,4 +31,9 @@
             <a href="blog.html">&larr; Back to Blog</a>
         </p>
     </div>
+{% endblock %}
+
+{% block js_files %}
+    {% for src in post.extra_js %}<script src="{{ src }}"></script>
+    {% endfor %}
 {% endblock %}
