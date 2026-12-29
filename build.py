@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import datetime
+import os
 import json
 import re
 import pathlib
@@ -151,8 +152,13 @@ def logo_aspects() -> dict:
 VIEWER_FIELDS = (
     "name", "model_display", "model_org", "reasoning_effort", "agent", "agent_org",
     "resolved", "date", "trajs_docent", "instance_cost", "instance_calls", "logo",
-    "site", "os_model", "checked", "folder",
+    "site", "os_model", "checked", "folder", "repo", "repo_commit",
 )
+
+# Set to a folder of migrated submission repos (named <split>_<id>) to preview the
+# trajectory viewer before those repos are pushed: they are linked into
+# dist/local-repos/ and trace.html reads from there instead of GitHub.
+LOCAL_REPOS = os.environ.get("SWEBENCH_LOCAL_REPOS")
 
 
 def viewer_data(leaderboards: list) -> dict:
@@ -251,11 +257,16 @@ def main() -> None:
             press=press,
             model_groups=model_groups,
             logo_aspects=logo_aspects(),
-            viewer_data=viewer_data(leaderboards["leaderboards"] if isinstance(leaderboards, dict) else leaderboards) if out_name == "viewer.html" else None,
+            viewer_data=viewer_data(leaderboards["leaderboards"] if isinstance(leaderboards, dict) else leaderboards) if out_name in ("viewer.html", "trace.html") else None,
+            trace_local=bool(LOCAL_REPOS),
         )
         (DIST / out_name).write_text(html)
         print(f"built {out_name}")
     
+    if LOCAL_REPOS:
+        (DIST / "local-repos").symlink_to(pathlib.Path(LOCAL_REPOS).resolve(), target_is_directory=True)
+        print(f"linked local-repos -> {LOCAL_REPOS}")
+
     # Render blog listing page
     if posts:
         blog_tpl = env.get_template('pages/blog.html')

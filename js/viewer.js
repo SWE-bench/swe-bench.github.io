@@ -95,6 +95,32 @@ function renderBars(containerId, data, keys) {
     }).join('');
 }
 
+// "142/231 (61%)"
+function taskCount(ids, details) {
+    const solved = ids.filter(id => details[id] && details[id].resolved).length;
+    return `${solved}/${ids.length} (${Math.round(solved / ids.length * 100)}%)`;
+}
+
+// Submissions moved into their own repo get one square per task, grouped by
+// repository, each opening that task in the trajectory viewer.
+function renderTaskGrid(item, board, details) {
+    const groups = {};
+    Object.keys(details).sort().forEach(id => {
+        (groups[repoOf(id)] = groups[repoOf(id)] || []).push(id);
+    });
+    document.getElementById('v-task-grid').innerHTML = Object.keys(groups)
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
+        .map(repo => `
+            <div class="viewer-task-group">
+                <span class="viewer-task-repo"><b>${viewerEscape(repo)}</b><span class="viewer-task-count">${taskCount(groups[repo], details)}</span></span>
+                <div class="viewer-task-cells">${groups[repo].map(id => {
+                    const ok = details[id] && details[id].resolved;
+                    const href = `trace.html?${new URLSearchParams({ split: board, model: item.folder, task: id })}`;
+                    return `<a class="viewer-task${ok ? ' is-pass' : ''}" href="${viewerEscape(href)}" title="${viewerEscape(id)}: ${ok ? 'resolved' : 'not resolved'}"></a>`;
+                }).join('')}</div>
+            </div>`).join('');
+}
+
 function show(id, on = true) {
     const el = document.getElementById(id);
     if (el) el.hidden = !on;
@@ -140,7 +166,7 @@ function renderIdentity(item, board) {
         document.getElementById('v-trajs').href = item.trajs_docent;
         show('v-trajs');
     }
-    document.getElementById('v-files').href = `${EXPERIMENTS_TREE}/${board}/${item.folder}`;
+    document.getElementById('v-files').href = item.repo || `${EXPERIMENTS_TREE}/${board}/${item.folder}`;
 }
 
 function renderStats(item, details) {
@@ -176,7 +202,10 @@ async function loadDetail(item, board) {
     // Repositories: the published file, else counted from per-task results.
     // Alphabetical.
     const repoData = byRepo || (details ? breakdownFromInstances(details) : null);
-    const repoKeys = repoData ? Object.keys(repoData).filter(k => repoData[k] && Number(repoData[k].total)) : [];
+    // The task grid (below) already groups by repository with counts, so the
+    // bars are only for submissions without one.
+    const hasTaskGrid = Boolean(item.repo && details);
+    const repoKeys = repoData && !hasTaskGrid ? Object.keys(repoData).filter(k => repoData[k] && Number(repoData[k].total)) : [];
     if (repoKeys.length) {
         repoKeys.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
         renderBars('bars-by-repo', repoData, repoKeys);
@@ -192,6 +221,11 @@ async function loadDetail(item, board) {
     }
     document.querySelector('.viewer-breakdowns').classList.toggle('viewer-breakdowns-single', !(repoKeys.length && yearKeys.length));
 
+    if (hasTaskGrid) {
+        renderTaskGrid(item, board, details);
+        show('sec-tasks');
+    }
+
     if (readme) {
         const box = document.getElementById('v-readme');
         if (typeof marked !== 'undefined') {
@@ -204,7 +238,7 @@ async function loadDetail(item, board) {
     }
 
     show('v-loading', false);
-    show('v-no-detail', !repoKeys.length && !yearKeys.length && !readme);
+    show('v-no-detail', !repoKeys.length && !yearKeys.length && !readme && !hasTaskGrid);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

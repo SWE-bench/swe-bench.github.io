@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Trajectory{% endblock %}
+
+{% block head_extra %}
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="css/trace.css">
+{% endblock %}
+
+{% block js_files %}
+    <script src="js/traceView.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="tv-page">
+    <div class="tv-top">
+        <div class="tv-crumbs" id="tvCrumbs"><a href="index.html">Leaderboard</a></div>
+        <div class="tv-nav" id="tvNav"></div>
+    </div>
+
+    <div class="tv-layout">
+        <aside class="tv-side" id="tvSide">
+            <div class="tv-side-inner">
+                <div class="tv-skeleton">Loading&hellip;</div>
+            </div>
+        </aside>
+
+        <main class="tv-main">
+            <div class="tv-tabs" id="tvTabs" hidden>
+                <button class="tv-tab is-active" data-tab="trace">Trajectory</button>
+                <button class="tv-tab" data-tab="patch">Patch</button>
+                <button class="tv-tab" data-tab="tests">Tests</button>
+                <button class="tv-tab" data-tab="prompt">Prompt</button>
+                <button class="tv-tab" data-tab="stats" id="tvStatsTab" hidden>Per-turn stats</button>
+            </div>
+
+            <div class="tv-panel" data-panel="trace">
+                <div class="tv-toolbar" id="tvToolbar" hidden>
+                    <span class="tv-toolbar-meta" id="tvTurnMeta"></span>
+                    <div class="tv-toolbar-right">
+                        <div class="tv-seg" role="group" aria-label="Output detail">
+                            <button class="tv-seg-btn is-active" data-density="focus">Focus</button>
+                            <button class="tv-seg-btn" data-density="full">Full</button>
+                        </div>
+                        <label class="tv-jump">
+                            <span>&rarr;</span>
+                            <input id="tvJump" type="text" inputmode="numeric" placeholder="turn #" aria-label="Jump to turn">
+                        </label>
+                    </div>
+                </div>
+                <div id="tvTimeline" class="tv-timeline">
+                    <div class="tv-skeleton">Fetching the trajectory&hellip;</div>
+                </div>
+            </div>
+
+            <div class="tv-panel tv-hidden" data-panel="patch"><div id="tvPatch"></div></div>
+            <div class="tv-panel tv-hidden" data-panel="tests"><div id="tvTests" class="tv-tests"></div></div>
+            <div class="tv-panel tv-hidden" data-panel="prompt"><div id="tvPrompt" class="tv-prompt"></div></div>
+            <div class="tv-panel tv-hidden" data-panel="stats"><div id="tvRail" class="tv-rail"></div></div>
+        </main>
+    </div>
+</div>
+
+<script type="application/json" id="viewer-data">{{ viewer_data | tojson }}</script>
+<script type="application/json" id="logo-aspects">{{ logo_aspects | tojson }}</script>
+<script type="application/json" id="trace-config">{{ {"local": trace_local} | tojson }}</script>
+{% endblock %}
