@@ -33,13 +33,6 @@
             <div id="filter-menu" class="filter-menu" style="display: none;"></div>
         </div>
 
-        <div id="bash-only-toggle-wrapper" class="preset-toggle" style="display: none;">
-            <label title="Show only runs in the mini-SWE-agent environment, so scores compare models rather than harnesses">
-                <input type="checkbox" id="bash-only-toggle">
-                <span>Bash only</span>
-            </label>
-        </div>
-
         <button id="compare-cancel" class="lb-button lb-button-quiet" type="button" style="display: none;">Cancel</button>
         <button id="compare-btn" class="lb-button" type="button" title="Pick entries to compare in charts">
             <i class="fa-solid fa-chart-column"></i><span id="compare-btn-label">Compare</span>
@@ -67,9 +60,11 @@
     <span><span class="model-tag model-tag-open"><i class="fa-solid fa-lock-open"></i></span> Open weights</span>
     <span><span class="model-tag model-tag-verified"><i class="fa-solid fa-circle-check"></i></span> Checked by the SWE-bench team</span>
     <span>% Resolved is the share of task instances solved</span>
-    <a href="viewer.html">Analyze results in detail <i class="fa-solid fa-arrow-right"></i></a>
+    <span><span class="model-tag model-tag-trajs"><i class="fa-solid fa-route"></i></span> Trajectories available</span>
+    <span>Click a row for its analysis</span>
 </p>
 
+<script type="application/json" id="logo-aspects">{{ logo_aspects | tojson }}</script>
 <script type="application/json" id="leaderboard-data">
     {{ leaderboards | tojson }}
 </script>
@@ -172,6 +167,7 @@
 </div>
 
 <div class="leaderboard-notes">
+    <h2 class="content-section-title">Variants</h2>
     <div class="benchmark-cards">
         <div class="benchmark-card">
             <div class="benchmark-card-header">
@@ -180,14 +176,6 @@
             </div>
             <p>The original benchmark: real GitHub issues from 12 Python repositories.</p>
             <a class="benchmark-card-link" href="original.html">Read the post <i class="fa-solid fa-arrow-right"></i></a>
-        </div>
-        <div class="benchmark-card">
-            <div class="benchmark-card-header">
-                <h4>Bash Only</h4>
-                <span class="benchmark-card-count">500 instances</span>
-            </div>
-            <p>The default Verified view: every model in the same <a href="https://github.com/SWE-agent/mini-swe-agent">mini-SWE-agent</a> environment.</p>
-            <a class="benchmark-card-link" href="verified.html">Read the post <i class="fa-solid fa-arrow-right"></i></a>
         </div>
         <div class="benchmark-card">
             <div class="benchmark-card-header">

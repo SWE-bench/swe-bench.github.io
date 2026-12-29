@@ -154,7 +154,6 @@
 
 /* One shape for every control in the toolbar */
 .lb-button,
-.preset-toggle label,
 .lb-search {
   display: inline-flex;
   align-items: center;
@@ -172,8 +171,7 @@
   transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.lb-button:hover,
-.preset-toggle label:hover {
+.lb-button:hover {
   border-color: var(--gray-400);
   color: var(--color-text);
 }
@@ -193,8 +191,41 @@
   background: none;
 }
 
+/* Filters button while any filter is on: accent outline and tint, plus a count */
+.lb-button.is-active,
+.lb-button.is-active:hover,
+.dark-mode .lb-button.is-active {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.lb-button.is-active i {
+  color: var(--color-accent);
+}
+
+.dark-mode .lb-button.is-active,
+.dark-mode .lb-button.is-active i {
+  border-color: var(--color-link);
+  color: var(--color-link);
+}
+
+.lb-button .filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding: 0 0.3rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+
 .dark-mode .lb-button,
-.dark-mode .preset-toggle label,
 .dark-mode .lb-search {
   background-color: var(--gray-800);
   border-color: var(--gray-700);
@@ -229,16 +260,6 @@
 
 .lb-search:focus-within {
   border-color: var(--color-accent);
-}
-
-.preset-toggle input {
-  accent-color: var(--color-accent);
-  cursor: pointer;
-}
-
-.preset-toggle input:checked + span {
-  color: var(--color-text);
-  font-weight: var(--weight-medium);
 }
 
 /* Board description and last-updated date, one line under the toolbar */
@@ -292,18 +313,10 @@
   min-width: 44rem;
 }
 
-#leaderboard-container .lb-table[data-harness="true"] {
-  min-width: 52rem;
-}
-
 #leaderboard-container col.cw-select { width: 2.25rem; }
 #leaderboard-container col.cw-rank { width: 3rem; }
 #leaderboard-container col.cw-agent { width: 14rem; }
 #leaderboard-container col.cw-resolved { width: 7.5rem; }
-#leaderboard-container col.cw-cost { width: 6rem; }
-#leaderboard-container col.cw-trajs { width: 4.5rem; }
-#leaderboard-container col.cw-date { width: 8rem; }
-#leaderboard-container col.cw-release { width: 5.5rem; }
 
 #leaderboard-container .lb-table thead th {
   position: sticky;
@@ -342,6 +355,10 @@
 #leaderboard-container .lb-table tbody tr:hover {
   background-color: var(--color-background-alt);
 }
+
+/* Every row opens its submission's Analysis page (as ProgramBench rows do) */
+#leaderboard-container tr.clickable-row { cursor: pointer; }
+#leaderboard-container.selecting tr.clickable-row { cursor: default; }
 
 /* Past the top N, until "Show all" */
 #leaderboard-container tr.row-overflow {
@@ -406,9 +423,42 @@
 
 #leaderboard-container .org-logo {
   flex: none;
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1rem;
+  height: 1rem;
   object-fit: contain;
+}
+
+/* Agent column: the agent's own mark beside its name */
+#leaderboard-container .agent-cell-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+#leaderboard-container .agent-logo {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  object-fit: contain;
+  border-radius: 2px;
+}
+
+/* Slightly non-square agent logos fill their square box, cropped at the centre */
+#leaderboard-container .agent-logo.logo-fill {
+  object-fit: cover;
+}
+
+#leaderboard-container .agent-cell-inner .agent-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Org marks that are plain black: flip them on the dark theme */
+.dark-mode #leaderboard-container .org-logo-mono,
+.dark-mode #leaderboard-container .agent-logo.org-logo-mono {
+  filter: invert(1);
 }
 
 #leaderboard-container .model-name {
@@ -456,6 +506,18 @@
   border-color: rgba(59, 130, 246, 0.25);
 }
 
+.model-tag-trajs {
+  color: #5b3fd1;
+  background-color: #f2efff;
+  border-color: rgba(106, 76, 226, 0.28);
+}
+
+.dark-mode .model-tag-trajs {
+  color: #c4b8f7;
+  background-color: rgba(106, 76, 226, 0.18);
+  border-color: rgba(152, 135, 239, 0.38);
+}
+
 .dark-mode .model-tag-open {
   color: var(--green-100);
   background-color: rgba(16, 185, 129, 0.16);
@@ -497,40 +559,6 @@
   line-height: 1.2;
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
-}
-
-/* Other numeric and small columns */
-#leaderboard-container th.col-num,
-#leaderboard-container td.num-cell {
-  text-align: right;
-}
-
-#leaderboard-container td.num-cell,
-#leaderboard-container td.date-cell,
-#leaderboard-container td.release-cell {
-  color: var(--color-text-secondary);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-#leaderboard-container td.date-cell,
-#leaderboard-container td.release-cell {
-  color: var(--color-text-muted);
-}
-
-#leaderboard-container th.col-center,
-#leaderboard-container td.center-cell {
-  text-align: center;
-}
-
-#leaderboard-container td.center-cell a,
-#leaderboard-container td.release-cell a {
-  color: var(--color-text-muted);
-}
-
-#leaderboard-container td.center-cell a:hover,
-#leaderboard-container td.release-cell a:hover {
-  color: var(--color-link);
 }
 
 /* Selection column, only while comparing */
@@ -576,10 +604,10 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1rem;
+  height: 1rem;
   border-radius: var(--radius-full);
-  font-size: 0.6875rem;
+  font-size: 0.5625rem;
   font-weight: var(--weight-semibold);
   line-height: 1;
   user-select: none;

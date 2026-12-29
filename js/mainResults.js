@@ -102,15 +102,14 @@ function buildDisplayNames(results) {
     return displayNames;
 }
 
-// Rows with no logo get a muted initial circle instead of an empty cell. The
-// colour is derived from the agent, so one product looks the same on every board
+// Rows whose model org has no logo get a muted initial circle instead. The
+// colour is derived from the org (or model), so it looks the same on every board
 // and across reloads; the circle is decorative, since the name is already in the
 // row (hence aria-hidden).
 const LOGO_PLACEHOLDER_COLOURS = 6;
 
 function placeholderKey(item) {
-    const agent = item.agent && item.agent !== 'Undisclosed' ? item.agent : '';
-    return agent || item.model_display || item.name || '';
+    return item.model_org || item.model_display || item.name || '';
 }
 
 function placeholderInitial(item) {
@@ -143,20 +142,8 @@ function getDefaultSortDirection(field) {
 }
 
 // The Verified board cross-lists every mini-SWE-agent run, so what used to be the
-// "Bash Only" board is Verified with the Agent filter set to that one agent. The
-// filter is applied for you on first load (see DEFAULT_AGENT_FILTER in
-// leaderboardFilters.js) rather than being a separate mode.
-const MINI_SWE_AGENT = 'mini-SWE-agent';
-
-function boardSupportsMiniView(leaderboard) {
-    return leaderboard.name.toLowerCase() === 'verified';
-}
-
-// Some boards (Multilingual) are made up entirely of mini-SWE-agent runs
-function boardIsAllMini(leaderboard) {
-    const results = leaderboard.results || [];
-    return results.length > 0 && results.every(item => item.agent === MINI_SWE_AGENT);
-}
+// "Bash Only" board is Verified with the Agent filter set to that one agent, which
+// is applied on first load (see DEFAULT_AGENT_BOARDS in leaderboardFilters.js).
 
 // Every board gets row selection and Compare. Boards outside the mini-SWE-agent
 // runs only carry resolution rates, so the chart picker greys out the chart types
@@ -196,44 +183,83 @@ window.setRowSelecting = setRowSelecting;
 window.isRowSelecting = isRowSelecting;
 window.updateCompareLabel = updateCompareLabel;
 
-// Cost, trajectories and a harness version are only reported by mini-SWE-agent
-// runs, so those columns appear exactly when the view is narrowed to that agent.
-function showsHarnessColumns(leaderboard) {
-    if (boardIsAllMini(leaderboard)) return true;
-    if (!boardSupportsMiniView(leaderboard)) return false;
-    const agents = typeof getSelectedFilterValues === 'function'
-        ? getSelectedFilterValues('agent')
-        : [];
-    return agents.length === 1 && agents[0] === MINI_SWE_AGENT;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// Used by the board's "Updated" line and the Analysis page. "2026-02-17" -> "Feb 17, 2026"
+function formatDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+    return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}` : (iso || '');
 }
 
 function visibleResults(leaderboard) {
     return leaderboard.results.filter(item => !item.warning);
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// Every board shows the logo of the organization behind the model, the same
+// way across boards (as on ProgramBench and SWE-sweep). Unknown orgs get a
+// muted initial instead.
+const ORG_LOGOS = {
+    'anthropic': 'img/orgs/anthropic.svg',
+    'openai': 'img/orgs/openai.svg',
+    'google': 'img/orgs/google.svg',
+    'google deepmind': 'img/orgs/google.svg',
+    'meta': 'img/orgs/meta.svg',
+    'deepseek': 'img/orgs/deepseek.svg',
+    'minimax': 'img/orgs/minimax.svg',
+    'moonshot ai': 'img/orgs/moonshot-ai.jpg',
+    'qwen': 'img/orgs/qwen.png',
+    'z.ai': 'img/orgs/zai.svg',
+    'z-ai': 'img/orgs/zai.svg',
+};
 
-function formatDate(iso) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
-    return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}` : (iso || '');
+// Plain black marks, flipped to white on the dark theme
+const MONO_ORG_LOGOS = new Set(['img/orgs/anthropic.svg', 'img/orgs/openai.svg']);
+
+function rowLogo(item) {
+    return ORG_LOGOS[(item.model_org || '').trim().toLowerCase()] || '';
 }
 
-// The submission's own mark. mini-SWE-agent runs also list the mini icon, which
-// the Agent column (or the Bash only view) already conveys.
-function rowLogo(item) {
-    const logos = (item.logo || []).filter(url => url && !/mini-icon\.svg$/.test(url));
+// The agent's own mark, from the submission's `logo` list. mini-SWE-agent runs
+// list a model picture first, so those use the mini-SWE-agent icon instead.
+const MINI_ICON = 'img/mini-icon.svg';
+
+function agentLogo(item) {
+    const logos = (item.logo || []).filter(Boolean);
+    if (item.agent === 'mini-SWE-agent' || logos.some(url => url.endsWith('mini-icon.svg'))) return MINI_ICON;
     return logos[0] || '';
+}
+
+// Width / height of each logo image, measured by build.py
+const MAX_LOGO_ASPECT = 1.3;
+let logoAspects = null;
+
+function logoAspect(url) {
+    if (!logoAspects) {
+        const el = document.getElementById('logo-aspects');
+        try { logoAspects = el ? JSON.parse(el.textContent) : {}; } catch (e) { logoAspects = {}; }
+    }
+    return logoAspects[url] || null;
 }
 
 function firstSite(item) {
     return Array.isArray(item.site) ? item.site[0] : item.site;
 }
 
+function hasTrajectories(item) {
+    return !!(item.trajs_docent && item.trajs_docent !== false);
+}
+
+// Every row opens that submission's Analysis page (viewer.html), which links on
+// to its trajectories when there are any.
+function rowHref(leaderboard, item) {
+    const split = leaderboard.name.toLowerCase();
+    if (!item.folder) return '';
+    return `viewer.html?${new URLSearchParams({ split, model: item.folder })}`;
+}
+
 function renderLeaderboardTable(leaderboard) {
     const container = document.getElementById('leaderboard-container');
-    const withHarness = showsHarnessColumns(leaderboard);
     const withSelect = selectingRows;
-    const withAgent = !withHarness;
     const unfiltered = visibleResults(leaderboard);
 
     // Re-rendering (sorting, column changes) must not drop a selection in progress
@@ -256,57 +282,68 @@ function renderLeaderboardTable(leaderboard) {
 
     const displayNames = buildDisplayNames(results);
     const modelName = item => item.model_display || displayNames.get(item.name) || item.name;
-    const columnCount = 4 + (withSelect ? 1 : 0) + (withAgent ? 1 : 0) + (withHarness ? 3 : 0);
+    // Same four columns on every board: #, Model, Agent, % Resolved
+    const columnCount = 4 + (withSelect ? 1 : 0);
 
     // Fixed layout: every column is sized here except Model, which takes the rest
     const colgroup = [
         withSelect ? '<col class="cw-select">' : '',
         '<col class="cw-rank">',
         '<col>',
-        withAgent ? '<col class="cw-agent">' : '',
-        '<col class="cw-resolved">',
-        withHarness ? '<col class="cw-cost">' : '',
-        withHarness ? '<col class="cw-trajs">' : '',
-        '<col class="cw-date">',
-        withHarness ? '<col class="cw-release">' : ''
+        '<col class="cw-agent">',
+        '<col class="cw-resolved">'
     ].join('');
 
     const logoCell = item => {
         const logo = rowLogo(item);
+        const mono = MONO_ORG_LOGOS.has(logo) ? ' org-logo-mono' : '';
         return logo
-            ? `<img src="${escapeAttr(logo)}" alt="" class="org-logo" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'), {className: 'org-placeholder org-placeholder-${placeholderColour(item)}', textContent: '${placeholderInitial(item)}'}))">`
+            ? `<img src="${escapeAttr(logo)}" alt="${escapeAttr(item.model_org || '')}" class="org-logo${mono}" loading="lazy">`
             : `<span class="org-placeholder org-placeholder-${placeholderColour(item)}" aria-hidden="true">${placeholderInitial(item)}</span>`;
     };
 
     const agentCell = item => {
-        const site = firstSite(item);
+        // mini-SWE-agent runs store the model's page as `site`; link the agent instead
+        const site = item.agent === 'mini-SWE-agent' ? 'https://github.com/SWE-agent/mini-swe-agent' : firstSite(item);
         const name = escapeAttr(item.agent || '—');
-        return site
+        const logo = agentLogo(item);
+        const mono = MONO_ORG_LOGOS.has(logo) ? ' org-logo-mono' : '';
+        // No logo: the agent's initial in a muted circle, same size as a logo
+        const initial = ((item.agent || '').match(/[a-z0-9]/i) || ['?'])[0].toUpperCase();
+        const placeholder = `<span class="agent-logo org-placeholder org-placeholder-${placeholderColour({ model_org: item.agent })}" aria-hidden="true">${escapeAttr(initial)}</span>`;
+        // A logo that fails to load (some files are saved web pages) falls back to the initial
+        // Square logos: up to ~1.3:1 is cropped to fill the box; anything wider
+        // (wordmarks) or unreadable shows the initial instead
+        const aspect = logo ? logoAspect(logo) : null;
+        const usable = logo && aspect && Math.max(aspect, 1 / aspect) <= MAX_LOGO_ASPECT;
+        const mark = usable
+            ? `<img src="${escapeAttr(logo)}" alt="" class="agent-logo${mono}${Math.abs(aspect - 1) > 0.02 ? ' logo-fill' : ''}" loading="lazy" onerror="this.outerHTML=this.nextElementSibling.innerHTML"><template>${placeholder}</template>`
+            : placeholder;
+        const label = site
             ? `<a class="agent-name" href="${escapeAttr(site)}" target="_blank" rel="noopener noreferrer">${name}</a>`
             : `<span class="agent-name">${name}</span>`;
+        return `<div class="agent-cell-inner">${mark}${label}</div>`;
     };
 
     const tableHtml = `
         <div class="tabcontent active" id="leaderboard-${leaderboard.name}">
             <div class="lb-table-wrap">
-                <table class="lb-table" data-harness="${withHarness}">
+                <table class="lb-table">
                     <colgroup>${colgroup}</colgroup>
                     <thead>
                         <tr>
                             ${withSelect ? '<th class="select-col"><input type="checkbox" id="select-all-checkbox" aria-label="Select all models" title="Select all visible models"></th>' : ''}
                             <th class="col-rank">#</th>
                             <th class="sortable col-model" data-sort="model">Model</th>
-                            ${withAgent ? '<th class="sortable col-agent" data-sort="agent">Agent</th>' : ''}
+                            <th class="sortable col-agent" data-sort="agent">Agent</th>
                             <th class="sortable col-resolved" data-sort="resolved" title="Share of task instances solved">% Resolved</th>
-                            ${withHarness ? '<th class="sortable col-num" data-sort="instance_cost" title="Average cost per task instance">Avg. cost</th>' : ''}
-                            ${withHarness ? '<th class="sortable col-center" data-sort="trajs_docent" title="Agent trajectories">Trajs</th>' : ''}
-                            <th class="sortable col-date" data-sort="date">Date</th>
-                            ${withHarness ? '<th class="sortable col-release" data-sort="release" title="mini-SWE-agent release the run used. Results are generally comparable across releases.">Version</th>' : ''}
                         </tr>
                     </thead>
                     <tbody>
-                        ${results.map(item => `
-                                <tr
+                        ${results.map(item => {
+                            const href = rowHref(leaderboard, item);
+                            return `
+                                <tr${href ? ` class="clickable-row" data-href="${escapeAttr(href)}"` : ''}
                                     data-os_model="${item.os_model ? 'true' : 'false'}"
                                     data-os_system="${item.os_system ? 'true' : 'false'}"
                                     data-checked="${item.checked ? 'true' : 'false'}"
@@ -326,23 +363,17 @@ function renderLeaderboardTable(leaderboard) {
                                             <span class="model-name">${modelName(item)}</span>
                                             ${item.reasoning_effort ? `<span class="model-effort" title="Reasoning effort">${item.reasoning_effort}</span>` : ''}
                                             ${item.os_model ? '<span class="model-tag model-tag-open" title="Open-weights model" aria-label="Open-weights model"><i class="fa-solid fa-lock-open"></i></span>' : ''}
-                                            ${!withHarness && item.checked ? '<span class="model-tag model-tag-verified" title="The agent run was performed by or directly checked by the SWE-bench team" aria-label="Checked by the SWE-bench team"><i class="fa-solid fa-circle-check"></i></span>' : ''}
+                                            ${item.checked ? '<span class="model-tag model-tag-verified" title="The agent run was performed by or directly checked by the SWE-bench team" aria-label="Checked by the SWE-bench team"><i class="fa-solid fa-circle-check"></i></span>' : ''}
+                                            ${hasTrajectories(item) ? '<span class="model-tag model-tag-trajs" title="Trajectories available: open the row to browse them" aria-label="Trajectories available"><i class="fa-solid fa-route"></i></span>' : ''}
                                         </div>
                                     </td>
-                                    ${withAgent ? `<td class="agent-cell">${agentCell(item)}</td>` : ''}
+                                    <td class="agent-cell">${agentCell(item)}</td>
                                     <td class="resolved-cell">
                                         <span class="resolved-value">${parseFloat(item.resolved).toFixed(2)}</span>
                                     </td>
-                                    ${withHarness ? `<td class="num-cell">${item.instance_cost !== null && item.instance_cost !== undefined && item.instance_cost !== 0 && !isNaN(item.instance_cost) ? '$' + parseFloat(item.instance_cost).toFixed(2) : '<span class="text-muted">—</span>'}</td>` : ''}
-                                    ${withHarness ? `<td class="center-cell">
-                                        ${item.trajs_docent && item.trajs_docent !== false ? `<a href="${item.trajs_docent}" target="_blank" rel="noopener noreferrer" title="View trajectories"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : '<span class="text-muted">—</span>'}
-                                    </td>` : ''}
-                                    <td class="date-cell">${formatDate(item.date)}</td>
-                                    ${withHarness
-                                        ? `<td class="release-cell">${item['mini-swe-agent_version'] && item['mini-swe-agent_version'] !== '0.0.0' ? `<a href="https://github.com/SWE-agent/mini-swe-agent/tree/v${item['mini-swe-agent_version']}" target="_blank" rel="noopener noreferrer">${item['mini-swe-agent_version']}</a>` : (item['mini-swe-agent_version'] || '—')}</td>`
-                                        : ''}
                                 </tr>
-                            `).join('')}
+                            `;
+                        }).join('')}
                         <tr class="no-results" style="display: none;">
                             <td colspan="${columnCount}">
                                 No entries match. Try a different search or fewer filters.
@@ -355,6 +386,16 @@ function renderLeaderboardTable(leaderboard) {
     `;
 
     container.innerHTML = tableHtml;
+    // Clicking a row opens its Analysis page (Cmd/Ctrl-click: new tab), except
+    // when the click lands on a control of its own (agent link, compare
+    // checkbox) or while picking rows to compare
+    container.querySelectorAll('tr.clickable-row').forEach(row => {
+        row.addEventListener('click', e => {
+            if (selectingRows || e.target.closest('a, input, button, label')) return;
+            if (e.metaKey || e.ctrlKey) window.open(row.dataset.href, '_blank', 'noopener');
+            else window.location.href = row.dataset.href;
+        });
+    });
     container.classList.toggle('selecting', withSelect);
     loadedLeaderboards.add(leaderboard.name);
 
@@ -543,10 +584,6 @@ function openLeaderboard(leaderboardName) {
         rebuildFilterFacets();
     }
 
-    if (typeof updateBashOnlyToggle === 'function') {
-        updateBashOnlyToggle();
-    }
-
     if (typeof updateTable === 'function') {
         setTimeout(updateTable, 0);
     }
@@ -554,19 +591,10 @@ function openLeaderboard(leaderboardName) {
     updateCompareLabel();
 }
 
-// Re-render when the filter selection changes the set of columns that apply
+// Columns are the same on every board and for every filter, so a filter change
+// never needs a re-render. Kept because leaderboardFilters.js calls it.
 function refreshLeaderboardColumns() {
-    if (!currentLeaderboardName) return false;
-    const leaderboard = findLeaderboard(currentLeaderboardName);
-    if (!leaderboard) return false;
-
-    const container = document.getElementById('leaderboard-container');
-    const table = container ? container.querySelector('.lb-table') : null;
-    const rendered = table ? table.getAttribute('data-harness') === 'true' : false;
-    if (rendered === showsHarnessColumns(leaderboard)) return false;
-
-    renderLeaderboardTable(leaderboard);
-    return true;
+    return false;
 }
 
 window.refreshLeaderboardColumns = refreshLeaderboardColumns;
@@ -632,10 +660,9 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Load the tab named in the hash, defaulting to Verified. #bash-only is kept
-    // as an alias: those submissions now live in the Verified board, reachable
-    // through the Bash Only filter preset rather than a board of their own.
-    // as an alias for the mini-SWE-agent view of Verified so old links still work.
+    // Load the tab named in the hash, defaulting to Verified. #bash-only is kept as
+    // an alias for Verified (which opens on its mini-SWE-agent runs) so old links
+    // still work.
     const hash = window.location.hash.slice(1).toLowerCase();
     const tabsByHash = {
         'bash-only': 'Verified',

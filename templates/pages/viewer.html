@@ -1,213 +1,97 @@
 {% extends 'base.html' %}
 
-{% block title %}SWE-bench Results Viewer{% endblock %}
+{% block title %}Analysis{% endblock %}
 
 {% block head_extra %}
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 {% endblock %}
 
 {% block js_files %}
-    <script src="js/viewerBreakdown.js"></script>
+    <script src="js/viewer.js"></script>
 {% endblock %}
 
 {% block content %}
     <header class="page-header">
         <div class="container">
-            <h1>SWE-bench Analysis</h1>
+            <h1>Analysis</h1>
         </div>
     </header>
     <div class="container">
         <section class="viewer">
-            <p class="viewer-intro">
-                Pick a split and a model to see an automated breakdown of how it performed on that SWE-bench split.
-            </p>
+            <a class="viewer-back" id="viewer-back" href="index.html"><i class="fa-solid fa-arrow-left"></i> Back to leaderboard</a>
 
-            <div class="viewer-controls">
-                <div class="viewer-field">
-                    <label for="split-select">Split</label>
-                    <select id="split-select" class="form-control form-select">
-                        <option value="test">Test</option>
-                        <option value="verified">Verified</option>
-                        <option value="lite">Lite</option>
-                        <option value="multimodal">Multimodal</option>
-                    </select>
-                </div>
-                <div class="viewer-field viewer-field-grow">
-                    <label for="model-select-test">Model</label>
-                    {% for leaderboard in leaderboards %}
-                        <select id="model-select-{{ leaderboard.name|lower }}" class="form-control form-select" {% if not loop.first %}hidden{% endif %}>
-                            {% for item in leaderboard.results if not item.warning %}
-                                <option value="{{ item.folder }}"
-                                        data-name="{{ item.model_display or item.name }}{% if item.reasoning_effort %} ({{ item.reasoning_effort }}){% endif %}{% if item.agent and item.agent != 'Undisclosed' %} · {{ item.agent }}{% endif %}"
-                                        data-resolved="{{ item.resolved if item.resolved is not none else '' }}"
-                                        data-date="{{ item.date }}">{{ item.model_display or item.name }}{% if item.reasoning_effort %} ({{ item.reasoning_effort }}){% endif %}{% if item.agent and item.agent != 'Undisclosed' %} &middot; {{ item.agent }}{% endif %} &middot; {{ item.date }}</option>
-                            {% endfor %}
-                        </select>
-                    {% endfor %}
-                </div>
-                <button id="loadData" class="button button-primary">Load data</button>
+            <!-- Shown when the page is opened without a (known) submission -->
+            <div class="viewer-empty" id="viewer-empty" hidden>
+                <p>Open any entry on the leaderboard to see its analysis here.</p>
+                <a class="button button-primary" href="index.html">Go to the leaderboard</a>
             </div>
 
-            <p id="displaySelections" class="viewer-summary">
-                <span class="viewer-summary-model" id="selectedModel"></span> resolved
-                <span class="viewer-summary-pct" id="selectedResolved">0.00</span>% of
-                <span id="selectedSplitNum">0</span> issues on SWE-bench
-                <span id="selectedSplit"></span>.
-                <a id="modelSplitURL" href="#" target="_blank" rel="noopener noreferrer">View logs</a>
-            </p>
+            <div id="viewer-body" hidden>
+                <div class="viewer-card">
+                    <div class="viewer-identity">
+                        <span class="viewer-logo-slot" id="v-logo"></span>
+                        <div class="viewer-identity-text">
+                            <h2 class="viewer-model"><span id="v-model"></span><span class="viewer-effort" id="v-effort" hidden></span></h2>
+                            <p class="viewer-sub" id="v-sub"></p>
+                        </div>
+                    </div>
 
-            <section class="viewer-section">
-                <h2 class="viewer-section-title">Submission notes</h2>
-                <div id="readme" class="viewer-readme">
-                    <p class="text-muted">Select a model and click &ldquo;Load data&rdquo; to view its details.</p>
+                    <div class="viewer-stats">
+                        <div class="viewer-stat viewer-stat-hero">
+                            <span class="viewer-stat-value" id="v-resolved">—</span>
+                            <span class="viewer-stat-label">resolved</span>
+                        </div>
+                        <div class="viewer-stat" id="v-tasks-wrap" hidden>
+                            <span class="viewer-stat-value" id="v-tasks"></span>
+                            <span class="viewer-stat-label">tasks resolved</span>
+                        </div>
+                        <div class="viewer-stat" id="v-cost-wrap" hidden>
+                            <span class="viewer-stat-value" id="v-cost"></span>
+                            <span class="viewer-stat-label">avg. cost per task</span>
+                        </div>
+                        <div class="viewer-stat" id="v-calls-wrap" hidden>
+                            <span class="viewer-stat-value" id="v-calls"></span>
+                            <span class="viewer-stat-label">avg. model calls per task</span>
+                        </div>
+                    </div>
+
+                    <div class="viewer-actions">
+                        <a class="button button-primary" id="v-trajs" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                            <i class="fa-solid fa-route"></i> Browse trajectories <i class="fa-solid fa-arrow-up-right-from-square viewer-ext"></i>
+                        </a>
+                        <a class="button button-secondary" id="v-files" href="#" target="_blank" rel="noopener noreferrer">
+                            Submission files <i class="fa-solid fa-arrow-up-right-from-square viewer-ext"></i>
+                        </a>
+                    </div>
                 </div>
-            </section>
 
-            <div class="viewer-breakdowns">
-                <section class="viewer-section">
-                    <h2 class="viewer-section-title">% Resolved by repository</h2>
-                    <table id="table-by-repo" class="viewer-table">
-                        <thead>
-                            <tr>
-                                <th>Repository</th>
-                                <th class="viewer-num">Resolved</th>
-                                <th class="viewer-num">Total</th>
-                                <th class="viewer-pct">% Resolved</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr class="viewer-table-message"><td colspan="4">Load a model to see its per-repository results.</td></tr>
-                        </tbody>
-                    </table>
+                <p class="viewer-note" id="v-loading">Loading the per-task breakdown…</p>
+
+                <div class="viewer-breakdowns">
+                    <section class="viewer-section" id="sec-repo" hidden>
+                        <h3 class="viewer-section-title">Resolved by repository</h3>
+                        <div class="viewer-bars" id="bars-by-repo"></div>
+                    </section>
+
+                    <section class="viewer-section" id="sec-year" hidden>
+                        <h3 class="viewer-section-title">Resolved by year</h3>
+                        <div class="viewer-bars" id="bars-by-year"></div>
+                    </section>
+                </div>
+
+                <section class="viewer-section" id="sec-notes" hidden>
+                    <h3 class="viewer-section-title">Submission notes</h3>
+                    <div class="viewer-readme" id="v-readme"></div>
                 </section>
 
-                <section class="viewer-section">
-                    <h2 class="viewer-section-title">% Resolved by year</h2>
-                    <table id="table-by-year" class="viewer-table">
-                        <thead>
-                            <tr>
-                                <th>Year</th>
-                                <th class="viewer-num">Resolved</th>
-                                <th class="viewer-num">Total</th>
-                                <th class="viewer-pct">% Resolved</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr class="viewer-table-message"><td colspan="4">Load a model to see its per-year results.</td></tr>
-                        </tbody>
-                    </table>
-                </section>
+                <p class="viewer-note" id="v-no-detail" hidden>
+                    This submission didn&rsquo;t publish a per-task breakdown or notes, so the summary above is everything we have for it.
+                </p>
             </div>
         </section>
     </div>
-{% endblock %}
 
-{% block scripts_extra %}
-<script>
-const SPLIT_SIZES = {
-    'test': 2294,
-    'verified': 500,
-    'lite': 300,
-    'multimodal': 480
-};
-
-// The "test" split is presented as "Full" everywhere else on the site
-const SPLIT_LABELS = {
-    'test': 'Full',
-    'verified': 'Verified',
-    'lite': 'Lite',
-    'multimodal': 'Multimodal'
-};
-
-function getModelSelect(split) {
-    return document.getElementById(`model-select-${split}`);
-}
-
-function updateReadme(split, model) {
-    const readme = document.getElementById('readme');
-    readme.innerHTML = '<p class="text-muted">Loading…</p>';
-    const url = `https://raw.githubusercontent.com/swe-bench/experiments/main/evaluation/${split}/${model}/README.md`;
-    fetch(url)
-        .then(response => {
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            return response.text();
-        })
-        .then(data => {
-            if (data.trim() === '404: Not Found' || !data.trim()) {
-                readme.innerHTML = '<p class="text-muted">This submission did not include notes.</p>';
-            } else if (typeof marked === 'undefined') {
-                // Markdown renderer unavailable (e.g. blocked CDN): show the source
-                readme.textContent = data;
-                readme.classList.add('viewer-readme-plain');
-            } else {
-                readme.classList.remove('viewer-readme-plain');
-                readme.innerHTML = marked.parse(data);
-            }
-        })
-        .catch(() => {
-            readme.innerHTML = '<p class="text-muted">This submission did not include notes.</p>';
-        });
-}
-
-// The resolved rate comes straight from the leaderboard data embedded in the
-// options, so it always matches the leaderboard and needs no extra request.
-function updateSelectionSummary(split, option) {
-    document.getElementById('selectedSplit').textContent = SPLIT_LABELS[split] || split;
-    document.getElementById('selectedModel').textContent = option.dataset.name || option.value;
-    document.getElementById('selectedSplitNum').textContent = SPLIT_SIZES[split] || 0;
-    document.getElementById('modelSplitURL').href =
-        `https://github.com/swe-bench/experiments/tree/main/evaluation/${split}/${option.value}`;
-
-    const resolved = parseFloat(option.dataset.resolved);
-    document.getElementById('selectedResolved').textContent =
-        isNaN(resolved) ? '—' : resolved.toFixed(2);
-}
-
-document.getElementById('loadData').addEventListener('click', () => {
-    const split = document.getElementById('split-select').value;
-    const modelSelect = getModelSelect(split);
-
-    if (!modelSelect || !modelSelect.selectedOptions.length) {
-        console.error(`No model select found for split: ${split}`);
-        return;
-    }
-
-    const option = modelSelect.selectedOptions[0];
-    updateSelectionSummary(split, option);
-    updateReadme(split, option.value);
-    updateTableByRepo(split, option.value);
-    updateTableByYear(split, option.value);
-});
-
-document.getElementById('split-select').addEventListener('change', () => {
-    const split = document.getElementById('split-select').value;
-    for (const select of document.querySelectorAll('[id^="model-select-"]')) {
-        select.toggleAttribute('hidden', select.id !== `model-select-${split}`);
-    }
-    const modelSelect = getModelSelect(split);
-    const label = document.querySelector('label[for^="model-select-"]');
-    if (modelSelect && label) {
-        label.setAttribute('for', modelSelect.id);
-    }
-    if (modelSelect && modelSelect.selectedOptions.length) {
-        updateSelectionSummary(split, modelSelect.selectedOptions[0]);
-    }
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-    const defaultSplit = 'test';
-    document.getElementById('split-select').value = defaultSplit;
-
-    for (const select of document.querySelectorAll('[id^="model-select-"]')) {
-        select.toggleAttribute('hidden', select.id !== `model-select-${defaultSplit}`);
-    }
-
-    const modelSelect = getModelSelect(defaultSplit);
-    if (modelSelect && modelSelect.selectedOptions.length) {
-        updateSelectionSummary(defaultSplit, modelSelect.selectedOptions[0]);
-    }
-});
-</script>
+    <script type="application/json" id="viewer-data">{{ viewer_data | tojson }}</script>
+    <script type="application/json" id="logo-aspects">{{ logo_aspects | tojson }}</script>
 {% endblock %}

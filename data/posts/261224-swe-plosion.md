@@ -12,7 +12,7 @@ extra_js:
 
 When we released SWE-bench in October 2023, it was one benchmark. Three years later, "SWE" has become a prefix (and suffix) for a whole research area: new benchmarks, training environments, RL recipes, and agent scaffolds.
 
-Below is every work we could find whose name contains "SWE" on purpose, from SWE-agent and SWE-bench Verified to SWE-sweep and SWE-Together. Each dot is one work, stacked in the month it was first released. Hover to light up its family, click to read about it, drag the slider to travel through time, or hit Surprise me.
+Below is every work we could find whose name contains "SWE" on purpose, from SWE-agent and SWE-bench Verified to SWE-sweep and SWE-Together. Each dot is one work, stacked in the month it was first released. Hover to light up its family, click to read about it, drag the slider to travel through time, or hit "Surprise me".
 
 <div id="swe-plosion" markdown="0">
 <div class="swe-stats">

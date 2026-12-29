@@ -93,6 +93,79 @@ def load_blog_posts():
         return posts
 
 
+
+def image_aspect(path: pathlib.Path):
+    """Width / height of a PNG, GIF, JPEG or SVG, read from its header; None if unknown.
+    Used to square up leaderboard logos (see agentLogo in js/mainResults.js)."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    w = h = None
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+        w, h = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    elif data[:6] in (b"GIF87a", b"GIF89a"):
+        w, h = int.from_bytes(data[6:8], "little"), int.from_bytes(data[8:10], "little")
+    elif data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                h, w = int.from_bytes(data[i + 5:i + 7], "big"), int.from_bytes(data[i + 7:i + 9], "big")
+                break
+            i += 2 + int.from_bytes(data[i + 2:i + 4], "big")
+    elif path.suffix.lower() == ".svg":
+        head = data[:4000].decode("utf-8", "ignore")
+        tag = re.search(r"<svg\b[^>]*>", head)
+        if tag:
+            vb = re.search(r'viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)', tag.group(0))
+            ww = re.search(r'\swidth="([\d.]+)', tag.group(0))
+            hh = re.search(r'\sheight="([\d.]+)', tag.group(0))
+            if vb:
+                w, h = float(vb.group(1)), float(vb.group(2))
+            elif ww and hh:
+                w, h = float(ww.group(1)), float(hh.group(1))
+    return round(w / h, 3) if w and h else None
+
+
+def logo_aspects() -> dict:
+    """Aspect ratio of every image the leaderboard may show as a logo."""
+    out = {}
+    for folder in ("img/logos", "img/agents", "img/orgs"):
+        for f in sorted((ROOT / folder).glob("*")):
+            a = image_aspect(f)
+            if a:
+                out[f"{folder}/{f.name}"] = a
+    a = image_aspect(ROOT / "img/mini-icon.svg")
+    if a:
+        out["img/mini-icon.svg"] = a
+    return out
+
+
+# Fields the Analysis page (viewer.html) shows for one submission. The full
+# leaderboard data is ~4 MB, mostly per-instance details, which the page fetches
+# for the one submission it shows instead.
+VIEWER_FIELDS = (
+    "name", "model_display", "model_org", "reasoning_effort", "agent", "agent_org",
+    "resolved", "date", "trajs_docent", "instance_cost", "instance_calls", "logo",
+    "site", "os_model", "checked", "folder",
+)
+
+
+def viewer_data(leaderboards: list) -> dict:
+    """{board (lowercase): {folder: {field: value}}} for the Analysis page."""
+    out = {}
+    for lb in leaderboards:
+        board = out.setdefault(lb["name"].lower(), {})
+        for item in lb["results"]:
+            if item.get("warning") or not item.get("folder"):
+                continue
+            board[item["folder"]] = {k: item.get(k) for k in VIEWER_FIELDS if item.get(k) not in (None, "")}
+    return out
+
 def main() -> None:
     # set up Jinja environment
     env = Environment(
@@ -177,6 +250,8 @@ def main() -> None:
             leaderboards=leaderboards["leaderboards"] if isinstance(leaderboards, dict) else leaderboards,
             press=press,
             model_groups=model_groups,
+            logo_aspects=logo_aspects(),
+            viewer_data=viewer_data(leaderboards["leaderboards"] if isinstance(leaderboards, dict) else leaderboards) if out_name == "viewer.html" else None,
         )
         (DIST / out_name).write_text(html)
         print(f"built {out_name}")

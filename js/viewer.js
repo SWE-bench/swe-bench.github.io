@@ -1,0 +1,231 @@
+/**
+ * Analysis page (viewer.html): one submission, opened from its leaderboard row
+ * as viewer.html?split=<board>&model=<folder>.
+ *
+ * The summary comes from the leaderboard data embedded in the page. The extra
+ * detail comes from the submission's folder in the experiments repo, whichever
+ * of these it published (older and newer submissions differ):
+ *   results/resolved_by_repo.json, results/resolved_by_time.json  (older)
+ *   per_instance_details.json  (newer: per task resolved / cost / calls)
+ *   README.md  (notes, optional)
+ * Sections without data stay hidden, so a page never shows empty tables.
+ *
+ * Helpers (rowLogo, agentLogo, logoAspect, formatDate, placeholder*) come
+ * from mainResults.js, which every page loads.
+ */
+
+const EXPERIMENTS_RAW = 'https://raw.githubusercontent.com/swe-bench/experiments/main/evaluation';
+const EXPERIMENTS_TREE = 'https://github.com/swe-bench/experiments/tree/main/evaluation';
+
+// The "test" board is presented as "Full" everywhere else on the site
+const BOARD_LABELS = {
+    test: 'Full',
+    verified: 'Verified',
+    lite: 'Lite',
+    multimodal: 'Multimodal',
+    multilingual: 'Multilingual'
+};
+
+function viewerEscape(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
+
+async function fetchJson(url) {
+    try {
+        const response = await fetch(url);
+        return response.ok ? await response.json() : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+async function fetchText(url) {
+    try {
+        const response = await fetch(url);
+        if (!response.ok) return null;
+        const text = (await response.text()).trim();
+        return text && text !== '404: Not Found' ? text : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+// "django__django-11099" -> "django/django"
+function repoOf(instanceId) {
+    const m = /^(.+?)__(.+)-\d+$/.exec(instanceId);
+    return m ? `${m[1]}/${m[2]}` : instanceId;
+}
+
+function breakdownFromInstances(details) {
+    const out = {};
+    Object.entries(details).forEach(([id, info]) => {
+        const repo = repoOf(id);
+        const entry = out[repo] || (out[repo] = { resolved: 0, total: 0 });
+        entry.total += 1;
+        if (info && info.resolved) entry.resolved += 1;
+    });
+    return out;
+}
+
+function mean(values) {
+    const nums = values.filter(v => typeof v === 'number' && !isNaN(v));
+    return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+}
+
+function percentOf(entry) {
+    const total = Number(entry.total) || 0;
+    return total ? (Number(entry.resolved) || 0) / total * 100 : 0;
+}
+
+// One compact line per key: label, a 0-100% bar, then "80% · 185/231"
+function renderBars(containerId, data, keys) {
+    document.getElementById(containerId).innerHTML = keys.map(key => {
+        const entry = data[key];
+        const pct = percentOf(entry);
+        const resolved = Number(entry.resolved) || 0;
+        const total = Number(entry.total) || 0;
+        return `
+            <div class="viewer-bar-row" title="${viewerEscape(key)}: ${resolved} of ${total} resolved (${pct.toFixed(1)}%)">
+                <span class="viewer-bar-label">${viewerEscape(key)}</span>
+                <span class="viewer-bar-track"><span class="viewer-bar-fill" style="width: ${pct.toFixed(1)}%"></span></span>
+                <span class="viewer-bar-value">${Math.round(pct)}%<span class="viewer-bar-count">${resolved}/${total}</span></span>
+            </div>`;
+    }).join('');
+}
+
+function show(id, on = true) {
+    const el = document.getElementById(id);
+    if (el) el.hidden = !on;
+}
+
+function setText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+}
+
+function renderIdentity(item, board) {
+    const name = item.model_display || item.name || item.folder;
+    document.title = `${name} · Analysis`;
+
+    const logo = rowLogo(item);
+    const slot = document.getElementById('v-logo');
+    slot.innerHTML = logo
+        ? `<img src="${viewerEscape(logo)}" alt="${viewerEscape(item.model_org || '')}" class="viewer-logo${MONO_ORG_LOGOS.has(logo) ? ' viewer-logo-mono' : ''}">`
+        : `<span class="viewer-logo viewer-logo-placeholder org-placeholder-${placeholderColour(item)}" aria-hidden="true">${placeholderInitial(item)}</span>`;
+
+    setText('v-model', name);
+    if (item.reasoning_effort) {
+        setText('v-effort', item.reasoning_effort);
+        show('v-effort');
+    }
+
+    // Agent (with its own mark when square enough), board, date
+    const parts = [];
+    if (item.agent && item.agent !== 'Undisclosed') {
+        const agentMark = agentLogo(item);
+        const aspect = agentMark ? logoAspect(agentMark) : null;
+        const usable = agentMark && aspect && Math.max(aspect, 1 / aspect) <= MAX_LOGO_ASPECT;
+        parts.push(`<span class="viewer-agent">${usable ? `<img src="${viewerEscape(agentMark)}" alt="" class="viewer-agent-logo${Math.abs(aspect - 1) > 0.02 ? ' logo-fill' : ''}">` : ''}${viewerEscape(item.agent)}</span>`);
+    }
+    parts.push(`SWE-bench ${viewerEscape(BOARD_LABELS[board] || board)}`);
+    if (item.date) parts.push(viewerEscape(formatDate(item.date)));
+    document.getElementById('v-sub').innerHTML = parts.join('<span class="viewer-dot">·</span>');
+
+    const resolved = parseFloat(item.resolved);
+    setText('v-resolved', isNaN(resolved) ? '—' : `${resolved.toFixed(2)}%`);
+
+    if (item.trajs_docent) {
+        document.getElementById('v-trajs').href = item.trajs_docent;
+        show('v-trajs');
+    }
+    document.getElementById('v-files').href = `${EXPERIMENTS_TREE}/${board}/${item.folder}`;
+}
+
+function renderStats(item, details) {
+    const instances = details ? Object.values(details) : [];
+    if (instances.length) {
+        const solved = instances.filter(d => d && d.resolved).length;
+        setText('v-tasks', `${solved} / ${instances.length}`);
+        show('v-tasks-wrap');
+    }
+    const cost = typeof item.instance_cost === 'number' ? item.instance_cost : mean(instances.map(d => d && d.cost));
+    if (cost) {
+        setText('v-cost', `$${cost.toFixed(2)}`);
+        show('v-cost-wrap');
+    }
+    const calls = typeof item.instance_calls === 'number' ? item.instance_calls : mean(instances.map(d => d && d.api_calls));
+    if (calls) {
+        setText('v-calls', Math.round(calls).toString());
+        show('v-calls-wrap');
+    }
+}
+
+async function loadDetail(item, board) {
+    const base = `${EXPERIMENTS_RAW}/${board}/${item.folder}`;
+    const [byRepo, byTime, details, readme] = await Promise.all([
+        fetchJson(`${base}/results/resolved_by_repo.json`),
+        fetchJson(`${base}/results/resolved_by_time.json`),
+        fetchJson(`${base}/per_instance_details.json`),
+        fetchText(`${base}/README.md`)
+    ]);
+
+    renderStats(item, details);
+
+    // Repositories: the published file, else counted from per-task results.
+    // Alphabetical.
+    const repoData = byRepo || (details ? breakdownFromInstances(details) : null);
+    const repoKeys = repoData ? Object.keys(repoData).filter(k => repoData[k] && Number(repoData[k].total)) : [];
+    if (repoKeys.length) {
+        repoKeys.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+        renderBars('bars-by-repo', repoData, repoKeys);
+        show('sec-repo');
+    }
+
+    // Years: only older submissions published this; newest first
+    const yearKeys = byTime ? Object.keys(byTime).filter(k => byTime[k] && Number(byTime[k].total)) : [];
+    if (yearKeys.length) {
+        yearKeys.sort((a, b) => (parseInt(b, 10) || 0) - (parseInt(a, 10) || 0));
+        renderBars('bars-by-year', byTime, yearKeys);
+        show('sec-year');
+    }
+    document.querySelector('.viewer-breakdowns').classList.toggle('viewer-breakdowns-single', !(repoKeys.length && yearKeys.length));
+
+    if (readme) {
+        const box = document.getElementById('v-readme');
+        if (typeof marked !== 'undefined') {
+            box.innerHTML = marked.parse(readme);
+        } else {
+            box.textContent = readme;
+            box.classList.add('viewer-readme-plain');
+        }
+        show('sec-notes');
+    }
+
+    show('v-loading', false);
+    show('v-no-detail', !repoKeys.length && !yearKeys.length && !readme);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    let data = {};
+    try {
+        data = JSON.parse(document.getElementById('viewer-data').textContent) || {};
+    } catch (e) {
+        data = {};
+    }
+
+    const params = new URLSearchParams(location.search);
+    const board = (params.get('split') || '').toLowerCase();
+    const item = data[board] && data[board][params.get('model')];
+
+    if (!item) {
+        show('viewer-empty');
+        return;
+    }
+
+    document.getElementById('viewer-back').href = `index.html#${board}`;
+    renderIdentity(item, board);
+    show('viewer-body');
+    loadDetail(item, board);
+});
