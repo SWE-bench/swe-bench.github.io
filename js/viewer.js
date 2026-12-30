@@ -3,11 +3,10 @@
  * as viewer.html?split=<board>&model=<folder>.
  *
  * The summary comes from the leaderboard data embedded in the page. The extra
- * detail comes from the submission's folder in the experiments repo, whichever
- * of these it published (older and newer submissions differ):
- *   results/resolved_by_repo.json, results/resolved_by_time.json  (older)
- *   per_instance_details.json  (newer: per task resolved / cost / calls)
+ * detail comes from the submission's folder in the experiments repo:
+ *   _stats/resolved.json, calls.json, cost.json  (per task; calls/cost optional)
  *   README.md  (notes, optional)
+ * plus the split's task list and task years from the experiments repo's data/.
  * Sections without data stay hidden, so a page never shows empty tables.
  *
  * Helpers (rowLogo, agentLogo, logoAspect, formatDate, placeholder*) come
@@ -15,6 +14,7 @@
  */
 
 const EXPERIMENTS_RAW = 'https://raw.githubusercontent.com/swe-bench/experiments/main/evaluation';
+const EXPERIMENTS_DATA = 'https://raw.githubusercontent.com/swe-bench/experiments/main/data';
 const EXPERIMENTS_TREE = 'https://github.com/swe-bench/experiments/tree/main/evaluation';
 
 // The "test" board is presented as "Full" everywhere else on the site
@@ -56,17 +56,6 @@ async function fetchText(url) {
 function repoOf(instanceId) {
     const m = /^(.+?)__(.+)-\d+$/.exec(instanceId);
     return m ? `${m[1]}/${m[2]}` : instanceId;
-}
-
-function breakdownFromInstances(details) {
-    const out = {};
-    Object.entries(details).forEach(([id, info]) => {
-        const repo = repoOf(id);
-        const entry = out[repo] || (out[repo] = { resolved: 0, total: 0 });
-        entry.total += 1;
-        if (info && info.resolved) entry.resolved += 1;
-    });
-    return out;
 }
 
 function mean(values) {
@@ -188,20 +177,52 @@ function renderStats(item, details) {
     }
 }
 
+// Per-task results come from the entry's _stats/ in the experiments repo:
+//   resolved.json {instance_id: bool}, calls.json / cost.json {instance_id: number}.
+// Breakdowns divide by every task in the split (a task without a result counts as
+// unresolved, as on the leaderboard), using the split's id list and each task's year.
+function perTaskDetails(resolved, calls, cost) {
+    if (!resolved) return null;
+    const out = {};
+    Object.entries(resolved).forEach(([id, ok]) => {
+        out[id] = { resolved: ok };
+        if (calls && calls[id] != null) out[id].api_calls = calls[id];
+        if (cost && cost[id] != null) out[id].cost = cost[id];
+    });
+    return out;
+}
+
+function breakdown(ids, resolved, keyOf) {
+    const out = {};
+    ids.forEach(id => {
+        const key = keyOf(id);
+        if (key == null) return;
+        const entry = out[key] || (out[key] = { resolved: 0, total: 0 });
+        entry.total += 1;
+        if (resolved[id]) entry.resolved += 1;
+    });
+    return out;
+}
+
 async function loadDetail(item, board) {
     const base = `${EXPERIMENTS_RAW}/${board}/${item.folder}`;
-    const [byRepo, byTime, details, readme] = await Promise.all([
-        fetchJson(`${base}/results/resolved_by_repo.json`),
-        fetchJson(`${base}/results/resolved_by_time.json`),
-        fetchJson(`${base}/per_instance_details.json`),
-        fetchText(`${base}/README.md`)
+    const [resolved, calls, cost, readme, splitList, years] = await Promise.all([
+        fetchJson(`${base}/_stats/resolved.json`),
+        fetchJson(`${base}/_stats/calls.json`),
+        fetchJson(`${base}/_stats/cost.json`),
+        fetchText(`${base}/README.md`),
+        fetchText(`${EXPERIMENTS_DATA}/${board}.txt`),
+        fetchJson(`${EXPERIMENTS_DATA}/created_year.json`)
     ]);
+    const details = perTaskDetails(resolved, calls, cost);
+    const splitIds = splitList ? splitList.split(/\s+/).filter(Boolean) : (resolved ? Object.keys(resolved) : []);
+    const byRepo = resolved ? breakdown(splitIds, resolved, repoOf) : null;
+    const byTime = resolved && years ? breakdown(splitIds, resolved, id => years[id]) : null;
 
     renderStats(item, details);
 
-    // Repositories: the published file, else counted from per-task results.
-    // Alphabetical.
-    const repoData = byRepo || (details ? breakdownFromInstances(details) : null);
+    // Repositories, alphabetical.
+    const repoData = byRepo;
     // The task grid (below) already groups by repository with counts, so the
     // bars are only for submissions without one.
     const hasTaskGrid = Boolean(item.repo && details);
@@ -212,7 +233,7 @@ async function loadDetail(item, board) {
         show('sec-repo');
     }
 
-    // Years: only older submissions published this; newest first
+    // Years the issues were opened, newest first
     const yearKeys = byTime ? Object.keys(byTime).filter(k => byTime[k] && Number(byTime[k].total)) : [];
     if (yearKeys.length) {
         yearKeys.sort((a, b) => (parseInt(b, 10) || 0) - (parseInt(a, 10) || 0));
