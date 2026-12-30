@@ -2,15 +2,11 @@
  * Ported from ProgramBench's viewer.
  *
  * Trajectories aren't vendored into this site: they're fetched at view time from
- * the submission's own repo (one folder per task) on raw.githubusercontent.com,
- * which is CORS-open. The run's repo + pinned commit come from the leaderboard
- * data embedded in the page (viewer-data).
- *
- * mini-swe-agent stores whatever message shape the provider returned, so
- * parseTrajectory() normalises four of them into one list of turns: OpenAI
- * Responses (`object: "response"`), Anthropic Messages (content blocks +
- * `tool_result`), Chat Completions (`tool_calls` + `role: "tool"`, possibly
- * several per turn), and anything else via `extra.actions`.
+ * the submission's own repo on raw.githubusercontent.com (CORS-open). Which file is
+ * a run's trajectory, its format, and where report.json / patch.diff are come from
+ * `trace` in the page's viewer-data (data/trace_index.json, made at build time), so
+ * nothing is guessed here. Known formats are laid out turn by turn by
+ * js/traceFormats.js; any other trajectory is shown as raw text.
  */
 (function () {
   'use strict';
@@ -58,268 +54,6 @@
   }
 
   function num(v) { return typeof v === 'number' && !isNaN(v) ? v : 0; }
-
-  /** Strip the observation template wrapper from a tool output. */
-  function cleanOutput(raw) {
-    if (typeof raw !== 'string') return '';
-    var m = raw.match(/<output>\n?([\s\S]*?)\n?<\/output>/);
-    if (m) return m[1];
-    var head = raw.match(/<output_head>\n?([\s\S]*?)\n?<\/output_head>/);
-    var tail = raw.match(/<output_tail>\n?([\s\S]*?)\n?<\/output_tail>/);
-    if (head && tail) {
-      var elided = raw.match(/<elided_chars>\n?([\s\S]*?)\n?<\/elided_chars>/);
-      return head[1] + '\n\n… ' + (elided ? elided[1].trim() : 'output elided') + ' …\n\n' + tail[1];
-    }
-    return raw;
-  }
-
-  function returncodeOf(raw, msg) {
-    var rc = msg && msg.extra ? msg.extra.returncode : undefined;
-    if (rc !== undefined && rc !== null) return rc;
-    var m = typeof raw === 'string' ? raw.match(/<returncode>(-?\d+)<\/returncode>/) : null;
-    return m ? parseInt(m[1], 10) : null;
-  }
-
-  // ── trajectory parsing ─────────────────────────────────────────────────────
-
-  function isAssistant(msg) {
-    return msg && (msg.object === 'response' || msg.role === 'assistant');
-  }
-
-  /** {raw, callId, ts, returncode} for a tool-result message, else null. */
-  function toolResult(msg) {
-    if (!msg || typeof msg !== 'object') return null;
-    var ts = msg.extra && msg.extra.timestamp;
-    if (msg.type === 'function_call_output') {
-      return { raw: msg.output || '', callId: msg.call_id || null, ts: ts, returncode: returncodeOf(msg.output, msg) };
-    }
-    if (msg.role === 'tool') {
-      var c = msg.content;
-      if (Array.isArray(c)) c = c.map(function (x) { return x && x.text || ''; }).join('');
-      return { raw: c || '', callId: msg.tool_call_id || null, ts: ts, returncode: returncodeOf(c, msg) };
-    }
-    if (msg.role === 'user' && Array.isArray(msg.content)) {
-      var parts = [], id = null;
-      msg.content.forEach(function (part) {
-        if (!part || part.type !== 'tool_result') return;
-        id = id || part.tool_use_id || null;
-        var pc = part.content;
-        if (Array.isArray(pc)) pc = pc.map(function (x) { return x && x.text || ''; }).join('');
-        if (typeof pc === 'string') parts.push(pc);
-      });
-      if (parts.length) {
-        var raw = parts.join('\n');
-        return { raw: raw, callId: id, ts: ts, returncode: returncodeOf(raw, msg) };
-      }
-    }
-    return null;
-  }
-
-  function parseCommand(argsJson) {
-    if (typeof argsJson !== 'string') {
-      return argsJson && typeof argsJson === 'object' ? (argsJson.command || '') : '';
-    }
-    try {
-      var a = JSON.parse(argsJson);
-      return a.command || a.cmd || argsJson;
-    } catch (e) {
-      return argsJson;
-    }
-  }
-
-  /** Thought, reasoning, tool calls and usage from one assistant message. */
-  function readAssistant(msg) {
-    var out = { text: '', reasoning: '', calls: [], usage: null, cost: null, ts: null, model: null };
-    var extra = msg.extra || {};
-    out.cost = typeof extra.cost === 'number' ? extra.cost : null;
-    out.ts = typeof extra.timestamp === 'number' ? extra.timestamp : null;
-
-    if (msg.object === 'response') {
-      // 1. OpenAI Responses
-      out.model = msg.model || null;
-      (msg.output || []).forEach(function (item) {
-        if (item.type === 'reasoning') {
-          var t = [].concat(item.summary || [], item.content || [])
-            .map(function (x) { return x && x.text || ''; }).join('\n').trim();
-          if (t) out.reasoning += (out.reasoning ? '\n\n' : '') + t;
-        } else if (item.type === 'message') {
-          var txt = (item.content || [])
-            .filter(function (c) { return c.type === 'output_text' || c.type === 'text'; })
-            .map(function (c) { return c.text || ''; }).join('').trim();
-          if (txt) out.text += (out.text ? '\n\n' : '') + txt;
-        } else if (item.type === 'function_call') {
-          out.calls.push({ id: item.call_id || item.id || null, name: item.name || 'bash', command: parseCommand(item.arguments) });
-        }
-      });
-      var u = msg.usage || {};
-      out.usage = {
-        input: num(u.input_tokens),
-        output: num(u.output_tokens),
-        cached: num(u.input_tokens_details && u.input_tokens_details.cached_tokens),
-        cacheWrite: 0,
-        reasoning: num(u.output_tokens_details && u.output_tokens_details.reasoning_tokens),
-      };
-      return out;
-    }
-
-    var content = msg.content;
-    if (Array.isArray(content)) {
-      // 2. Anthropic Messages
-      content.forEach(function (b) {
-        if (!b || typeof b !== 'object') return;
-        if (b.type === 'thinking' || b.type === 'redacted_thinking') {
-          var t = (b.thinking || '').trim();
-          if (t) out.reasoning += (out.reasoning ? '\n\n' : '') + t;
-        } else if (b.type === 'text' || b.type === 'output_text') {
-          var txt = (b.text || '').trim();
-          if (txt) out.text += (out.text ? '\n\n' : '') + txt;
-        } else if (b.type === 'tool_use') {
-          out.calls.push({ id: b.id || null, name: b.name || 'bash', command: parseCommand(b.input) });
-        }
-      });
-    } else if (typeof content === 'string') {
-      out.text = content.trim();
-    }
-
-    // 3. Chat Completions
-    (msg.tool_calls || []).forEach(function (tc) {
-      var fn = tc.function || {};
-      out.calls.push({ id: tc.id || null, name: fn.name || tc.name || 'bash', command: parseCommand(fn.arguments) });
-    });
-
-    var resp = extra.response || {};
-    var choiceMsg = (resp.choices && resp.choices[0] && resp.choices[0].message) || {};
-    var reasoningContent = msg.reasoning_content || choiceMsg.reasoning_content;
-    if (reasoningContent && String(reasoningContent).trim()) {
-      out.reasoning = String(reasoningContent).trim() + (out.reasoning ? '\n\n' + out.reasoning : '');
-    }
-    out.model = resp.model || msg.model || null;
-
-    var ru = resp.usage;
-    if (ru) {
-      if (ru.prompt_tokens !== undefined || ru.completion_tokens !== undefined) {
-        out.usage = {
-          input: num(ru.prompt_tokens),
-          output: num(ru.completion_tokens),
-          cached: num(ru.prompt_tokens_details && ru.prompt_tokens_details.cached_tokens),
-          cacheWrite: 0,
-          reasoning: num(ru.completion_tokens_details && ru.completion_tokens_details.reasoning_tokens),
-        };
-      } else {
-        out.usage = {
-          input: num(ru.input_tokens),
-          output: num(ru.output_tokens),
-          cached: num(ru.cache_read_input_tokens),
-          cacheWrite: num(ru.cache_creation_input_tokens),
-          reasoning: num(ru.output_tokens_details && ru.output_tokens_details.thinking_tokens),
-        };
-      }
-    }
-
-    // Fallback: mini-swe-agent always records the commands it ran.
-    if (!out.calls.length && Array.isArray(extra.actions)) {
-      extra.actions.forEach(function (a) {
-        out.calls.push({ id: a.tool_call_id || null, name: 'bash', command: a.command || '' });
-      });
-    }
-    return out;
-  }
-
-  function parseTrajectory(data) {
-    var messages = Array.isArray(data.messages) ? data.messages : [];
-    var info = data.info || {};
-    var cfg = info.config || {};
-    var turns = [];
-    var systemPrompt = '';
-    var instancePrompt = '';
-    var exitStatus = info.exit_status || '';
-    var sawFirstUser = false;
-
-    messages.forEach(function (msg) {
-      if (!msg || typeof msg !== 'object') return;
-      if (msg.role === 'system') { systemPrompt = typeof msg.content === 'string' ? msg.content : systemPrompt; return; }
-      if (msg.role === 'exit') { exitStatus = (msg.extra && msg.extra.exit_status) || exitStatus; return; }
-
-      var result = toolResult(msg);
-      if (result) {
-        var last = turns[turns.length - 1];
-        if (!last) return;
-        var slot = null;
-        if (result.callId) {
-          slot = last.actions.filter(function (a) { return a.id === result.callId && a.output === null; })[0] || null;
-        }
-        if (!slot) slot = last.actions.filter(function (a) { return a.output === null; })[0] || null;
-        if (!slot) { slot = { id: result.callId, command: '', output: null, returncode: null }; last.actions.push(slot); }
-        slot.output = cleanOutput(result.raw);
-        slot.returncode = result.returncode;
-        slot.ts = result.ts;
-        if (result.ts && last.ts) slot.duration = result.ts - last.ts;
-        return;
-      }
-
-      if (msg.role === 'user' && !sawFirstUser) {
-        sawFirstUser = true;
-        if (typeof msg.content === 'string') instancePrompt = msg.content;
-        return;
-      }
-
-      if (!isAssistant(msg)) return;
-
-      var a = readAssistant(msg);
-      turns.push({
-        n: turns.length + 1,
-        ts: a.ts,
-        text: a.text,
-        reasoning: a.reasoning,
-        cost: a.cost,
-        usage: a.usage,
-        model: a.model,
-        actions: a.calls.map(function (c) {
-          return { id: c.id, name: c.name, command: c.command, output: null, returncode: null };
-        }),
-      });
-    });
-
-    var stamps = turns.map(function (t) { return t.ts; }).filter(Boolean);
-    var t0 = stamps.length ? Math.min.apply(null, stamps) : null;
-    var tEnd = t0;
-    turns.forEach(function (t) {
-      t.elapsed = t.ts && t0 ? t.ts - t0 : null;
-      t.actions.forEach(function (act) { if (act.ts && act.ts > tEnd) tEnd = act.ts; });
-      if (t.ts && t.ts > tEnd) tEnd = t.ts;
-    });
-
-    var stats = info.model_stats || {};
-    var totals = { input: 0, output: 0, cached: 0, cacheWrite: 0, reasoning: 0, cost: 0 };
-    turns.forEach(function (t) {
-      if (t.usage) {
-        totals.input += num(t.usage.input);
-        totals.output += num(t.usage.output);
-        totals.cached += num(t.usage.cached);
-        totals.cacheWrite += num(t.usage.cacheWrite);
-        totals.reasoning += num(t.usage.reasoning);
-      }
-      totals.cost += num(t.cost);
-    });
-
-    return {
-      format: data.trajectory_format || '',
-      miniVersion: info.mini_version || '',
-      modelName: (cfg.model && cfg.model.model_name) || (turns[0] && turns[0].model) || '',
-      instanceId: info.instance_id || '',
-      submissionBranch: info.submission_branch || '',
-      exitStatus: exitStatus,
-      stepLimit: cfg.agent && cfg.agent.step_limit,
-      systemPrompt: systemPrompt,
-      instancePrompt: instancePrompt,
-      nMessages: messages.length,
-      apiCalls: stats.api_calls || turns.length,
-      instanceCost: typeof stats.instance_cost === 'number' ? stats.instance_cost : totals.cost,
-      duration: t0 && tEnd ? tEnd - t0 : null,
-      totals: totals,
-      turns: turns,
-    };
-  }
 
   // ── charts (small inline SVG, no chart library needed) ──────────────────────
 
@@ -398,7 +132,7 @@
     var verdict = ctx.resolved === null ? '' :
       '<div class="tv-verdict ' + (ctx.resolved ? 'is-pass' : 'is-fail') + '">' +
         '<i class="fa-solid ' + (ctx.resolved ? 'fa-check' : 'fa-xmark') + '"></i>' + (ctx.resolved ? 'Resolved' : 'Not resolved') + '</div>';
-    var agent = run.agent || 'mini-SWE-agent';
+    var agent = run.agent || '–';
     var miniVersion = traj ? traj.miniVersion : '';
 
     var html = '<div class="tv-side-model">' + logoHtml + '<h1>' + esc(run.model_display || run.name) +
@@ -414,21 +148,24 @@
         statRow('Cost', traj.instanceCost ? fmtCost(traj.instanceCost) : '–', traj.instanceCost ? '' : 'not tracked') +
         statRow('Exit status', traj.exitStatus || '–') +
       '</div>' +
-      '<div class="tv-stats">' +
+      (traj.totals.input || traj.totals.output ? '<div class="tv-stats">' +
         '<div class="tv-stats-title">Token usage</div>' +
         statRow('Input', fmtTokens(traj.totals.input)) +
         (traj.totals.cached ? statRow('Cache read', fmtTokens(traj.totals.cached)) : '') +
         (traj.totals.cacheWrite ? statRow('Cache write', fmtTokens(traj.totals.cacheWrite)) : '') +
         statRow('Output', fmtTokens(traj.totals.output)) +
         (traj.totals.reasoning ? statRow('of which reasoning', fmtTokens(traj.totals.reasoning), '', true) : '') +
-      '</div>';
+      '</div>' : '');
     } else {
       html += '<div class="tv-stats">' + statRow('Harness', agent) + '</div>';
     }
     return html +
       '<div class="tv-side-links">' +
         '<a href="' + esc(ctx.dirUrl) + '" target="_blank" rel="noopener">Browse task files &#8599;</a>' +
-        (traj ? '<a href="' + esc(ctx.trajUrl) + '" target="_blank" rel="noopener">Raw trajectory JSON &#8599;</a>' : '') +
+        (ctx.trajUrl ? '<a href="' + esc(ctx.trajUrl) + '" target="_blank" rel="noopener">Raw trajectory file &#8599;</a>' : '') +
+        ctx.otherTrajs.map(function (o) {
+          return '<a href="' + esc(o.url) + '" target="_blank" rel="noopener">' + esc(o.name) + ' &#8599;</a>';
+        }).join('') +
         '<a href="' + esc(analysisUrl(ctx)) + '">All tasks in this run &rarr;</a>' +
       '</div>';
   }
@@ -671,25 +408,46 @@
     });
   }
 
-  /** Where a run's task folders are served from: its GitHub repo at the pinned
-   * commit, or a local copy when the site was built with SWEBENCH_LOCAL_REPOS. */
   function repoParts(run) {
     var m = /github\.com\/([^/]+)\/([^/#?]+)/.exec(run.repo || '');
     return m ? { owner: m[1], name: m[2].replace(/\.git$/, '') } : null;
   }
 
-  function taskBase(run, taskId, local) {
+  /** URL of a file in the run's repo: from GitHub, or the local copy when the site was
+   * built with SWEBENCH_LOCAL_REPOS. `path` is relative to the repo root. */
+  function fileUrl(run, path, local) {
     var r = repoParts(run);
-    if (local) return 'local-repos/' + r.name + '/' + taskId + '/';
-    return 'https://raw.githubusercontent.com/' + r.owner + '/' + r.name + '/' + (run.repo_commit || 'main') + '/' + taskId + '/';
+    if (local) return 'local-repos/' + r.name + '/' + path;
+    return 'https://raw.githubusercontent.com/' + r.owner + '/' + r.name + '/' + (run.repo_commit || 'main') + '/' + path;
   }
+
+  function fill(template, taskId) { return template.split('{id}').join(taskId); }
 
   function fetchOk(url, as) {
     return fetch(url).then(function (r) { return r.ok ? r[as]() : null; }).catch(function () { return null; });
   }
 
+  /** Text of a file; files over GitHub's size limit were stored gzipped as <name>.gz. */
+  function fetchText(url) {
+    return fetchOk(url, 'text').then(function (text) {
+      if (text !== null || typeof DecompressionStream === 'undefined') return text;
+      return fetch(url + '.gz').then(function (r) {
+        if (!r.ok) return null;
+        return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
+      }).catch(function () { return null; });
+    });
+  }
+
   function readJson(id) {
     try { return JSON.parse(document.getElementById(id).textContent) || {}; } catch (e) { return {}; }
+  }
+
+  /** A trajectory without a dedicated reader, as text (JSON pretty-printed). */
+  function rawHtml(text) {
+    var shown = text;
+    try { shown = JSON.stringify(JSON.parse(text), null, 2); } catch (e) { /* not JSON */ }
+    return '<div class="tv-note">This trajectory format has no dedicated view, so it is shown as is.</div>' +
+      '<pre class="tv-raw">' + esc(shown) + '</pre>';
   }
 
   function start() {
@@ -702,42 +460,40 @@
     var run = data[board] && data[board][folder];
 
     if (!run || !taskId) return fail('No trajectory selected.', 'Open a task from a submission’s Analysis page.');
-    if (!repoParts(run)) return fail('This submission’s trajectories aren’t browsable here yet.', 'Its files are still in the S3 archive.');
+    if (!repoParts(run) || !run.trace) return fail('This submission didn’t publish per-task files.', '');
 
-    var base = taskBase(run, taskId, config.local);
-    var r = repoParts(run);
+    var r = repoParts(run), trace = run.trace, ref = run.repo_commit || 'main';
+    var trajPaths = (trace.traj || []).map(function (t) { return fill(t, taskId); });
+    var reportPath = fill(trace.report || '{id}/report.json', taskId);
+    var taskDir = reportPath.replace(/\/[^/]*$/, '');
     var ctx = {
       board: board, run: run, task: { id: taskId }, tasks: [], resolved: null, traj: null,
-      trajUrl: base + taskId + '.traj.json',
-      dirUrl: 'https://github.com/' + r.owner + '/' + r.name + '/tree/' + (run.repo_commit || 'main') + '/' + taskId
+      trajUrl: trajPaths.length ? fileUrl(run, trajPaths[0], config.local) : null,
+      otherTrajs: trajPaths.slice(1).map(function (p) {
+        return { name: p.split('/').pop(), url: 'https://github.com/' + r.owner + '/' + r.name + '/blob/' + ref + '/' + p };
+      }),
+      dirUrl: 'https://github.com/' + r.owner + '/' + r.name + '/tree/' + ref + '/' + taskDir
     };
     document.title = (run.model_display || run.name) + ' · ' + taskId + ' · SWE-bench';
     renderInto('tvCrumbs', crumbsHtml(ctx));
 
-    // Task list (for previous / next) and verdicts come from the run's _stats.
-    var statsUrl = config.local ? 'local-repos/' + r.name + '/_stats/resolved.json'
-      : 'https://raw.githubusercontent.com/' + r.owner + '/' + r.name + '/' + (run.repo_commit || 'main') + '/_stats/resolved.json';
-
     Promise.all([
-      fetchOk(ctx.trajUrl, 'json'),
-      fetchOk(base + 'report.json', 'json'),
-      fetchOk(base + 'patch.diff', 'text'),
-      fetchOk(statsUrl, 'json')
+      ctx.trajUrl ? fetchText(ctx.trajUrl) : Promise.resolve(null),
+      fetchOk(fileUrl(run, reportPath, config.local), 'json'),
+      fetchOk(fileUrl(run, fill(trace.patch || '{id}/patch.diff', taskId), config.local), 'text'),
+      fetchOk(fileUrl(run, '_stats/resolved.json', config.local), 'json')
     ]).then(function (res) {
-      var data = res[0], report = res[1], diff = res[2], resolved = res[3];
+      var text = res[0], diff = res[2], resolved = res[3];
+      // report.json is keyed by task id (SWE-bench harness) or flat (mini-SWE-agent runs).
+      var report = res[1] && (res[1][taskId] || ('resolved' in res[1] ? res[1] : null));
       if (resolved) {
         ctx.tasks = Object.keys(resolved).sort();
         if (taskId in resolved) ctx.resolved = !!resolved[taskId];
       }
       if (report && typeof report.resolved === 'boolean') ctx.resolved = report.resolved;
-      if (!data && !report && !diff) return fail('Could not load this task.', 'Nothing found at ' + base);
       renderInto('tvNav', navHtml(ctx));
 
-      var traj = null;
-      if (data) {
-        try { traj = parseTrajectory(data); } catch (e) { traj = null; }
-        if (traj && !traj.turns.length) traj = null;
-      }
+      var traj = text !== null ? TraceFormats.read(trace.format, text) : null;
       ctx.traj = traj;
       renderSide(ctx);
       setupTabs();
@@ -749,9 +505,12 @@
         renderInto('tvRail', railHtml(traj));
         document.getElementById('tvStatsTab').hidden = false;
         setupTimelineControls(traj);
+      } else if (text !== null) {
+        document.getElementById('tvTimeline').innerHTML = rawHtml(text);
       } else {
         document.getElementById('tvTimeline').innerHTML = '<div class="tv-note">' +
-          (data ? 'This trajectory isn’t in a format the viewer can lay out yet. ' : 'No trajectory was published for this task. ') +
+          (trajPaths.length ? 'No trajectory was published for this task. '
+            : 'This submission published evaluation logs only, no agent trajectories. ') +
           '<a href="' + esc(ctx.dirUrl) + '" target="_blank" rel="noopener">Browse the task files &#8599;</a></div>';
       }
     });

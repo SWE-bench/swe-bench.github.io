@@ -16,3 +16,4 @@ dist/
 *.swp
 *.swo
 
+data/.tree_cache/
