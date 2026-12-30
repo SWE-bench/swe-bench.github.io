@@ -310,13 +310,20 @@
   border-spacing: 0;
   box-shadow: none;
   background: none;
-  min-width: 44rem;
+  /* Four columns now; a larger floor pushed the table past the right edge of
+     the column on laptop-width windows (the wrap only scrolls below 992px). */
+  min-width: 34rem;
 }
 
 #leaderboard-container col.cw-select { width: 2.25rem; }
 #leaderboard-container col.cw-rank { width: 3rem; }
 #leaderboard-container col.cw-agent { width: 14rem; }
 #leaderboard-container col.cw-resolved { width: 7.5rem; }
+
+@media (max-width: 1280px) {
+  #leaderboard-container col.cw-agent { width: 11rem; }
+  #leaderboard-container col.cw-resolved { width: 6.5rem; }
+}
 
 #leaderboard-container .lb-table thead th {
   position: sticky;
