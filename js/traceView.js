@@ -125,24 +125,49 @@
       '<span class="tv-stat-value">' + esc(value) + (sub ? ' <span class="tv-stat-sub">' + esc(sub) + '</span>' : '') + '</span></div>';
   }
 
+  // Logo for the model's org / the agent, or a letter tile when there is none
+  // (or the agent's mark is too wide to read at this size).
+  function letterTile(name) {
+    return '<span class="tv-mark tv-mark-letter" aria-hidden="true">' + esc((name || '?').trim().charAt(0).toUpperCase()) + '</span>';
+  }
+
+  function modelMark(run) {
+    var logo = typeof rowLogo === 'function' ? rowLogo(run) : null;
+    return logo ? '<img class="tv-mark' + (MONO_ORG_LOGOS.has(logo) ? ' is-mono' : '') + '" src="' + esc(logo) + '" alt="">'
+      : letterTile(run.model_org || run.model_display || run.name);
+  }
+
+  function agentMark(run) {
+    var logo = typeof agentLogo === 'function' ? agentLogo(run) : null;
+    var aspect = logo && typeof logoAspect === 'function' ? logoAspect(logo) : null;
+    if (!logo || !aspect || Math.max(aspect, 1 / aspect) > MAX_LOGO_ASPECT) return letterTile(run.agent);
+    return '<img class="tv-mark' + (Math.abs(aspect - 1) > 0.02 ? ' is-fill' : '') + '" src="' + esc(logo) + '" alt="">';
+  }
+
+  function identRow(mark, name, sub, label) {
+    return '<span class="tv-ident-row" title="' + esc(label) + '">' + mark +
+      '<span class="tv-ident-name">' + esc(name) + (sub ? ' <span class="tv-ident-sub">' + esc(sub) + '</span>' : '') + '</span></span>';
+  }
+
   function sideHtml(ctx) {
     var traj = ctx.traj, run = ctx.run, task = ctx.task;
-    var logo = typeof rowLogo === 'function' ? rowLogo(run) : null;
-    var logoHtml = logo ? '<img class="tv-logo' + (MONO_ORG_LOGOS.has(logo) ? ' is-mono' : '') + '" src="' + esc(logo) + '" alt="">' : '';
     var verdict = ctx.resolved === null ? '' :
       '<div class="tv-verdict ' + (ctx.resolved ? 'is-pass' : 'is-fail') + '">' +
         '<i class="fa-solid ' + (ctx.resolved ? 'fa-check' : 'fa-xmark') + '"></i>' + (ctx.resolved ? 'Resolved' : 'Not resolved') + '</div>';
-    var agent = run.agent || '–';
     var miniVersion = traj ? traj.miniVersion : '';
 
-    var html = '<div class="tv-side-model">' + logoHtml + '<h1>' + esc(run.model_display || run.name) +
-        (run.reasoning_effort ? ' <span class="tv-stat-sub">(' + esc(run.reasoning_effort) + ')</span>' : '') + '</h1></div>' +
+    // Model and agent get equal billing: one row each, logo + name.
+    var html = '<h1 class="tv-ident">' +
+        identRow(modelMark(run), run.model_display || run.name,
+          run.reasoning_effort ? '(' + run.reasoning_effort + ')' : '', 'Model') +
+        (run.agent && run.agent !== 'Undisclosed'
+          ? identRow(agentMark(run), run.agent, miniVersion, 'Agent') : '') +
+      '</h1>' +
       '<div class="tv-side-task">' +
         '<a href="' + esc(issueUrl(task.id)) + '" target="_blank" rel="noopener">' + esc(task.id) + '</a>' +
       '</div>' + verdict;
     if (traj) {
       html += '<div class="tv-stats">' +
-        statRow('Harness', agent + (miniVersion ? ' ' + miniVersion : '')) +
         statRow('Turns', fmtNum(traj.turns.length), traj.stepLimit ? '/ ' + fmtNum(traj.stepLimit) + ' limit' : '') +
         statRow('Duration', fmtDuration(traj.duration)) +
         statRow('Cost', traj.instanceCost ? fmtCost(traj.instanceCost) : '–', traj.instanceCost ? '' : 'not tracked') +
@@ -340,7 +365,8 @@
   /** Breadcrumb: leaderboard → run → task. */
   function crumbsHtml(ctx) {
     return '<a href="index.html#' + esc(ctx.board) + '">Leaderboard</a> <span class="tv-crumb-sep">/</span> ' +
-      '<a href="' + esc(analysisUrl(ctx)) + '">' + esc(ctx.run.model_display || ctx.run.name) + '</a> ' +
+      '<a href="' + esc(analysisUrl(ctx)) + '">' + esc(ctx.run.model_display || ctx.run.name) +
+        (ctx.run.agent && ctx.run.agent !== 'Undisclosed' ? ' + ' + esc(ctx.run.agent) : '') + '</a> ' +
       '<span class="tv-crumb-sep">/</span> ' + esc(ctx.task.id);
   }
 
