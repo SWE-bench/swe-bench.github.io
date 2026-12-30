@@ -314,9 +314,9 @@
    "layout": "task",
    "patch": "{id}/patch.diff",
    "report": "{id}/report.json",
-   "tasks": 588,
+   "tasks": 300,
    "traj": [
-    "{id}/{id}.log"
+    "{id}/instance_{id}.log"
    ]
   },
   "20240912_marscode-agent-dev": {
