@@ -152,7 +152,7 @@ def logo_aspects() -> dict:
 VIEWER_FIELDS = (
     "name", "model_display", "model_org", "reasoning_effort", "agent", "agent_org",
     "resolved", "date", "trajs_docent", "instance_cost", "instance_calls", "logo",
-    "site", "os_model", "checked", "folder", "repo", "repo_commit",
+    "site", "os_model", "checked", "folder", "repo", "trajectory", "trajectory_format",
 )
 
 # Set to a folder of migrated submission repos (named <split>_<id>) to preview the
@@ -161,13 +161,8 @@ VIEWER_FIELDS = (
 LOCAL_REPOS = os.environ.get("SWEBENCH_LOCAL_REPOS")
 
 
-# Where each run's trajectory file is and what format it's in (data/build_trace_index.py).
-TRACE_INDEX = ROOT / "data" / "trace_index.json"
-
-
 def viewer_data(leaderboards: list) -> dict:
     """{board (lowercase): {folder: {field: value}}} for the Analysis and trajectory pages."""
-    trace = json.loads(TRACE_INDEX.read_text()) if TRACE_INDEX.exists() else {}
     out = {}
     for lb in leaderboards:
         name = lb["name"].lower()
@@ -176,8 +171,6 @@ def viewer_data(leaderboards: list) -> dict:
             if not item.get("folder"):
                 continue
             board[item["folder"]] = {k: item.get(k) for k in VIEWER_FIELDS if item.get(k) not in (None, "")}
-            if item["folder"] in trace.get(name, {}):
-                board[item["folder"]]["trace"] = trace[name][item["folder"]]
     return out
 
 def main() -> None:

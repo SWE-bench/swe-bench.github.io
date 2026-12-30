@@ -3,10 +3,10 @@
  *
  * Trajectories aren't vendored into this site: they're fetched at view time from
  * the submission's own repo on raw.githubusercontent.com (CORS-open). Which file is
- * a run's trajectory, its format, and where report.json / patch.diff are come from
- * `trace` in the page's viewer-data (data/trace_index.json, made at build time), so
+ * a run's trajectory and its format come from the submission's `outputs.trajectory` and
+ * `outputs.format` (experiments' submission.yaml, compiled into leaderboards.json), so
  * nothing is guessed here. Known formats are laid out turn by turn by
- * js/traceFormats.js; any other trajectory is shown as raw text.
+ * js/traceFormats.js; any other trajectory is shown as plain text.
  */
 (function () {
   'use strict';
@@ -181,16 +181,11 @@
         statRow('Output', fmtTokens(traj.totals.output)) +
         (traj.totals.reasoning ? statRow('of which reasoning', fmtTokens(traj.totals.reasoning), '', true) : '') +
       '</div>' : '');
-    } else {
-      html += '<div class="tv-stats">' + statRow('Harness', agent) + '</div>';
     }
     return html +
       '<div class="tv-side-links">' +
         '<a href="' + esc(ctx.dirUrl) + '" target="_blank" rel="noopener">Browse task files &#8599;</a>' +
         (ctx.trajUrl ? '<a href="' + esc(ctx.trajUrl) + '" target="_blank" rel="noopener">Raw trajectory file &#8599;</a>' : '') +
-        ctx.otherTrajs.map(function (o) {
-          return '<a href="' + esc(o.url) + '" target="_blank" rel="noopener">' + esc(o.name) + ' &#8599;</a>';
-        }).join('') +
         '<a href="' + esc(analysisUrl(ctx)) + '">All tasks in this run &rarr;</a>' +
       '</div>';
   }
@@ -444,7 +439,7 @@
   function fileUrl(run, path, local) {
     var r = repoParts(run);
     if (local) return 'local-repos/' + r.name + '/' + path;
-    return 'https://raw.githubusercontent.com/' + r.owner + '/' + r.name + '/' + (run.repo_commit || 'main') + '/' + path;
+    return 'https://raw.githubusercontent.com/' + r.owner + '/' + r.name + '/main/' + path;
   }
 
   function fill(template, taskId) { return template.split('{id}').join(taskId); }
@@ -486,27 +481,24 @@
     var run = data[board] && data[board][folder];
 
     if (!run || !taskId) return fail('No trajectory selected.', 'Open a task from a submission’s Analysis page.');
-    if (!repoParts(run) || !run.trace) return fail('This submission didn’t publish per-task files.', '');
+    if (!repoParts(run)) return fail('This submission didn’t publish per-task files.', '');
 
-    var r = repoParts(run), trace = run.trace, ref = run.repo_commit || 'main';
-    var trajPaths = (trace.traj || []).map(function (t) { return fill(t, taskId); });
-    var reportPath = fill(trace.report || '{id}/report.json', taskId);
-    var taskDir = reportPath.replace(/\/[^/]*$/, '');
+    // The submission's `outputs.trajectory` (with {id} for the task) and `outputs.format`,
+    // from experiments' submission.yaml; evaluation files sit in <task id>/.
+    var r = repoParts(run), ref = 'main';
+    var trajPath = run.trajectory ? fill(run.trajectory, taskId) : null;
     var ctx = {
       board: board, run: run, task: { id: taskId }, tasks: [], resolved: null, traj: null,
-      trajUrl: trajPaths.length ? fileUrl(run, trajPaths[0], config.local) : null,
-      otherTrajs: trajPaths.slice(1).map(function (p) {
-        return { name: p.split('/').pop(), url: 'https://github.com/' + r.owner + '/' + r.name + '/blob/' + ref + '/' + p };
-      }),
-      dirUrl: 'https://github.com/' + r.owner + '/' + r.name + '/tree/' + ref + '/' + taskDir
+      trajUrl: trajPath ? fileUrl(run, trajPath, config.local) : null,
+      dirUrl: 'https://github.com/' + r.owner + '/' + r.name + '/tree/' + ref + '/' + taskId
     };
     document.title = (run.model_display || run.name) + ' · ' + taskId + ' · SWE-bench';
     renderInto('tvCrumbs', crumbsHtml(ctx));
 
     Promise.all([
       ctx.trajUrl ? fetchText(ctx.trajUrl) : Promise.resolve(null),
-      fetchOk(fileUrl(run, reportPath, config.local), 'json'),
-      fetchOk(fileUrl(run, fill(trace.patch || '{id}/patch.diff', taskId), config.local), 'text'),
+      fetchOk(fileUrl(run, taskId + '/report.json', config.local), 'json'),
+      fetchOk(fileUrl(run, taskId + '/patch.diff', config.local), 'text'),
       fetchOk(fileUrl(run, '_stats/resolved.json', config.local), 'json')
     ]).then(function (res) {
       var text = res[0], diff = res[2], resolved = res[3];
@@ -519,7 +511,7 @@
       if (report && typeof report.resolved === 'boolean') ctx.resolved = report.resolved;
       renderInto('tvNav', navHtml(ctx));
 
-      var traj = text !== null ? TraceFormats.read(trace.format, text) : null;
+      var traj = text !== null ? TraceFormats.read(run.trajectory_format, text) : null;
       ctx.traj = traj;
       renderSide(ctx);
       setupTabs();
@@ -535,7 +527,7 @@
         document.getElementById('tvTimeline').innerHTML = rawHtml(text);
       } else {
         document.getElementById('tvTimeline').innerHTML = '<div class="tv-note">' +
-          (trajPaths.length ? 'No trajectory was published for this task. '
+          (trajPath ? 'No trajectory was published for this task. '
             : 'This submission published evaluation logs only, no agent trajectories. ') +
           '<a href="' + esc(ctx.dirUrl) + '" target="_blank" rel="noopener">Browse the task files &#8599;</a></div>';
       }

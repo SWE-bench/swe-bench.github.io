@@ -1,7 +1,7 @@
 /* Trajectory readers for the viewer (trace.html).
  *
- * Only formats that many runs share get a reader (10+ runs; data/build_trace_index.py
- * records each run's format at build time). Everything else is shown as raw text.
+ * Only formats that many runs share get a reader (10+ runs). A submission names its
+ * format in submission.yaml (`outputs.format`); everything else is shown as raw text.
  *
  *   mini-swe-agent  {info: {mini_version, model_stats, config}, messages: [...]}
  *   chat            a list of {role, content} messages (OpenAI Chat Completions or
