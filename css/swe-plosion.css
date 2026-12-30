@@ -4,6 +4,7 @@
   --swe-eval: #257de0;
   --swe-data: #f47230;
   --swe-method: #00b894;
+  --swe-train: #6a4ce2;
   --swe-glow: rgba(37, 125, 224, 0.08);
   margin: 1.75rem 0 2rem;
 }
@@ -13,6 +14,7 @@
   --swe-eval: #338ced;
   --swe-data: #e76624;
   --swe-method: #00a888;
+  --swe-train: #9887ef;
   --swe-glow: rgba(51, 140, 237, 0.12);
 }
 

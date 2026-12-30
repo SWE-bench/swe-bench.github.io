@@ -5,11 +5,11 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   // Color = category family (validated 3-slot palette, see css/swe-plosion.css).
-  // Training vs. agents share a hue and differ by fill (ring vs. solid).
+  // Each category has its own hue (4 slots, validated with the dataviz palette checker).
   const CATS = {
     evaluation: { label: 'Evaluation', color: 'var(--swe-eval)', ring: false },
     data: { label: 'Data & environments', color: 'var(--swe-data)', ring: false },
-    training: { label: 'Training', color: 'var(--swe-method)', ring: true },
+    training: { label: 'Training', color: 'var(--swe-train)', ring: false },
     agents: { label: 'Agents & inference', color: 'var(--swe-method)', ring: false },
   };
   const CAT_ORDER = ['evaluation', 'data', 'training', 'agents'];

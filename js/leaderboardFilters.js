@@ -50,13 +50,12 @@ let activeBoard = null;
 // empty set means "all".
 let selectedFilters = new Map();
 
-// "Bash Only" is a preset rather than a mode: it means the Agent filter narrowed to
-// mini-SWE-agent and nothing else selected, so every model ran in the same harness.
-// Offered on the boards that mix harnesses or are entirely mini-SWE-agent runs; the
-// others always start out showing everything.
-const BASH_ONLY_BOARDS = new Set(['verified', 'multilingual']);
-const BASH_ONLY_CATEGORY = 'agent';
-const BASH_ONLY_VALUE = 'mini-SWE-agent';
+// Boards with mini-SWE-agent runs open with the Agent filter set to it, so every
+// model shown ran in the same harness. It is an ordinary filter (chip and menu
+// checkbox); clear it to see every agent. The others start out showing everything.
+const DEFAULT_AGENT_BOARDS = new Set(['verified', 'multilingual']);
+const DEFAULT_AGENT_CATEGORY = 'agent';
+const DEFAULT_AGENT_VALUE = 'mini-SWE-agent';
 
 let openCategory = null;
 
@@ -67,55 +66,25 @@ let searchTerm = '';
 const COLLAPSED_ROWS = 25;
 const expandedBoards = new Set();
 
-function isBashOnlyPreset() {
-    if (selectedFilters.size !== 1) return false;
-    const agents = selectedFilters.get(BASH_ONLY_CATEGORY);
-    return !!agents && agents.size === 1 && agents.has(BASH_ONLY_VALUE);
-}
-
-function applyBashOnlyPreset() {
-    selectedFilters.clear();
-    selectedFilters.set(BASH_ONLY_CATEGORY, new Set([BASH_ONLY_VALUE]));
-}
-
-function clearAllFilters() {
-    selectedFilters.clear();
-}
-
-// Reflects the preset state, and hides itself on boards that do not offer it
-function updateBashOnlyToggle() {
-    const wrapper = document.getElementById('bash-only-toggle-wrapper');
-    if (!wrapper) return;
-
-    const offered = BASH_ONLY_BOARDS.has(activeBoard);
-    wrapper.style.display = offered ? '' : 'none';
-
-    const checkbox = document.getElementById('bash-only-toggle');
-    if (checkbox && offered) checkbox.checked = isBashOnlyPreset();
-}
-
-window.updateBashOnlyToggle = updateBashOnlyToggle;
-
 function getSelectedFilterValues(categoryKey) {
     const selected = selectedFilters.get(categoryKey);
     return selected ? Array.from(selected) : [];
 }
 
-// Point `selectedFilters` at this board's own state. A board that offers the
-// Bash Only preset falls back to it whenever it has nothing selected, so arriving
-// with no filters means the same-harness view; an existing selection is kept.
+// Point `selectedFilters` at this board's own state. The default Agent filter is
+// set only on a board's first visit, so clearing it sticks when you come back.
 function applyDefaultFilters(leaderboardName) {
     const board = (leaderboardName || '').toLowerCase();
     activeBoard = board;
 
     if (!filtersByBoard.has(board)) {
-        filtersByBoard.set(board, new Map());
+        const initial = new Map();
+        if (DEFAULT_AGENT_BOARDS.has(board)) {
+            initial.set(DEFAULT_AGENT_CATEGORY, new Set([DEFAULT_AGENT_VALUE]));
+        }
+        filtersByBoard.set(board, initial);
     }
     selectedFilters = filtersByBoard.get(board);
-
-    if (BASH_ONLY_BOARDS.has(board) && selectedFilters.size === 0) {
-        applyBashOnlyPreset();
-    }
 }
 
 window.getSelectedFilterValues = getSelectedFilterValues;
@@ -237,7 +206,29 @@ function updateTable() {
         updateSelectAllCheckbox();
     }
     renderFilterChips();
-    updateBashOnlyToggle();
+    updateFilterButtonState();
+}
+
+// The Filters button turns blue, with a count, while any filter is on
+function updateFilterButtonState() {
+    const btn = document.getElementById('filter-toggle-btn');
+    if (!btn) return;
+    let count = 0;
+    selectedFilters.forEach(values => { count += values ? values.size : 0; });
+    btn.classList.toggle('is-active', count > 0);
+    let badge = btn.querySelector('.filter-count');
+    if (count > 0) {
+        if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'filter-count';
+            btn.appendChild(badge);
+        }
+        badge.textContent = String(count);
+        btn.setAttribute('aria-label', `Filters (${count} on)`);
+    } else {
+        if (badge) badge.remove();
+        btn.removeAttribute('aria-label');
+    }
 }
 
 // Hide everything past the first COLLAPSED_ROWS matches, in table order, behind a
@@ -358,12 +349,6 @@ function renderFilterChips() {
     if (!holder) return;
 
     const chips = [];
-    // The Bash only toggle already shows this selection
-    if (BASH_ONLY_BOARDS.has(activeBoard) && isBashOnlyPreset()) {
-        holder.innerHTML = '';
-        holder.style.display = 'none';
-        return;
-    }
     FILTER_CATEGORIES.forEach(category => {
         const selected = selectedFilters.get(category.key);
         if (!selected || !selected.size) return;
@@ -413,6 +398,7 @@ function rebuildFilterFacets() {
     });
 
     renderFilterChips();
+    updateFilterButtonState();
     if (filterMenu() && filterMenu().style.display === 'block') renderFilterMenu();
 }
 
@@ -473,19 +459,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    const bashOnly = document.getElementById('bash-only-toggle');
-    if (bashOnly) {
-        bashOnly.addEventListener('change', e => {
-            if (e.target.checked) {
-                applyBashOnlyPreset();
-            } else {
-                clearAllFilters();
-            }
-            closeFilterMenu();
-            updateTable();
-        });
-    }
-
     const search = document.getElementById('lb-search');
     if (search) {
         search.addEventListener('input', e => {
@@ -534,7 +507,7 @@ function updateLeaderboardDescription(leaderboardName, leaderboard) {
     if (!textContainer) return;
 
     const descriptions = {
-        'verified': '500 human-validated tasks &middot; bash-only view by default: every model run with <a href="https://github.com/SWE-agent/mini-swe-agent">mini-SWE-agent</a> &middot; <a href="verified.html">About</a>',
+        'verified': '500 human-validated tasks &middot; shows <a href="https://github.com/SWE-agent/mini-swe-agent">mini-SWE-agent</a> runs by default (change under Filters) &middot; <a href="verified.html">About</a>',
         'multimodal': '480 tasks with visual elements &middot; <a href="multimodal.html">About</a>',
         'multilingual': '300 tasks across 9 programming languages &middot; <a href="multilingual.html">About</a>',
         'lite': '300-task subset for cheaper evaluation &middot; <a href="lite.html">About</a>',

@@ -385,6 +385,51 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+/* Acknowledgements: a row of small square sponsor marks, no taller than the
+   text, muted until hovered. #about img (pages.css) adds a shadow and margin
+   meant for figures, so undo both here. */
+.ack-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.ack-logos a { display: inline-flex; line-height: 0; }
+
+#about .ack-logo {
+  display: block;
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+  margin: 0;
+  box-shadow: none;
+  border-radius: 0;
+  filter: grayscale(1);
+  opacity: 0.6;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+#about .ack-logo-wordmark { width: auto; }   /* AWS has no square mark */
+#about .ack-logo-tile { border-radius: 2px; }
+
+#about .ack-logos a:hover .ack-logo,
+#about .ack-logos a:focus-visible .ack-logo {
+  filter: none;
+  opacity: 1;
+}
+
+.dark-mode #about .ack-logo-mono {
+  filter: grayscale(1) invert(1);
+}
+
+/* Black marks stay inverted on hover in dark mode; the rest regain colour */
+.dark-mode #about .ack-logos a:hover .ack-logo-mono,
+.dark-mode #about .ack-logos a:focus-visible .ack-logo-mono {
+  filter: invert(1) hue-rotate(180deg);
+}
+
 /* Footer */
 .footer {
   padding: 2rem 0 3.5rem;
