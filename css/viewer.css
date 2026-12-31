@@ -354,3 +354,50 @@
     gap: 1rem 1.75rem;
   }
 }
+
+/* Task grid: one square per task, for submissions with their own repo */
+.viewer-section-hint {
+  font-weight: 400;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-left: 0.5rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.viewer-task-legend {
+  display: flex;
+  gap: 1rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-bottom: 0.75rem;
+}
+.viewer-task-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.viewer-task-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 0.75rem 2rem;
+}
+.viewer-task-repo {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  margin-bottom: 0.3rem;
+}
+.viewer-task-cells { display: flex; flex-wrap: wrap; gap: 3px; }
+.viewer-task, .viewer-task-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--gray-200);
+  display: inline-block;
+}
+.viewer-task.is-pass, .viewer-task-swatch.is-pass { background: var(--color-accent); }
+.viewer-task:hover { outline: 2px solid var(--color-text); outline-offset: 1px; }
+.dark-mode .viewer-task, .dark-mode .viewer-task-swatch { background: var(--gray-700); }
+.dark-mode .viewer-task.is-pass, .dark-mode .viewer-task-swatch.is-pass { background: var(--color-link); }
+.viewer-task-count {
+  margin-left: 0.5rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.viewer-task-repo b { font-weight: var(--weight-semibold); color: var(--color-text); }
