@@ -213,6 +213,9 @@
 
 /* ── viewer timeline ── */
 
+/* Undo the site-wide pre margin, fill and dark-mode border inside action boxes. */
+.tv-page .tv-cmd, .tv-page .tv-out-body { margin: 0; border: 0; border-radius: 0; background: transparent; }
+
 .tv-turn { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; padding-bottom: 18px; }
 
 .tv-gutter {
@@ -241,6 +244,7 @@
   border-radius: var(--radius);
   padding: 11px 13px;
   font-size: 13.5px;
+  line-height: 1.6;
   color: var(--text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -256,7 +260,7 @@
 
 .tv-think > summary {
   cursor: pointer;
-  padding: 7px 12px;
+  padding: 8px 12px;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.8px;
@@ -268,8 +272,11 @@
 .tv-think[open] > summary::before { content: '– '; }
 .tv-think-len { text-transform: none; letter-spacing: 0; opacity: 0.7; margin-left: 6px; }
 
+.tv-think[open] > summary { border-bottom: 1px dashed var(--border); }
+
 .tv-think-body {
-  padding: 0 12px 11px;
+  padding: 10px 12px 12px;
+  line-height: 1.6;
   color: var(--text-m);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -283,7 +290,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 5px 12px;
+  padding: 6px 12px;
   background: var(--bg-r);
   border-bottom: 1px solid var(--border);
 }
@@ -308,7 +315,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 4px 12px;
+  padding: 7px 12px 5px;
   font-family: var(--mono);
   font-size: 10px;
   text-transform: uppercase;
@@ -332,7 +339,7 @@
   font-size: 11.5px;
   line-height: 1.55;
   color: var(--text);
-  padding: 0 12px 11px;
+  padding: 2px 12px 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   max-height: 620px;

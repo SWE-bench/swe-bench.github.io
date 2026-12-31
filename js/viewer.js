@@ -279,7 +279,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    document.getElementById('viewer-back').href = `index.html#${board}`;
+    // Same breadcrumb as the trajectory page, one level up
+    const runName = viewerEscape(item.model_display || item.name || item.folder) +
+        (item.agent && item.agent !== 'Undisclosed' ? ' + ' + viewerEscape(item.agent) : '');
+    document.getElementById('viewer-crumbs').innerHTML =
+        `<a href="index.html#${viewerEscape(board)}">Leaderboard</a> <span class="viewer-crumb-sep">/</span> ${runName}`;
     renderIdentity(item, board);
     show('viewer-body');
     loadDetail(item, board);
