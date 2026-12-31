@@ -81117,6 +81117,36 @@
           "trajs_docent": false
         },
         {
+          "agent": "Blackbox AI Agent",
+          "agent_org": null,
+          "checked": false,
+          "cost": null,
+          "date": "2025-01-10",
+          "folder": "20250110_blackboxai_agent_v1.1",
+          "instance_calls": null,
+          "instance_cost": null,
+          "logo": [
+            "img/logos/20250110_blackboxai_agent_v1.1.png"
+          ],
+          "logs": "https://github.com/SWE-bench-submissions/verified_20250110_blackboxai_agent_v1.1",
+          "model_display": "Undisclosed",
+          "model_org": null,
+          "model_release_date": null,
+          "name": "Blackbox AI Agent",
+          "os_model": false,
+          "os_system": false,
+          "reasoning_effort": null,
+          "repo": "https://github.com/SWE-bench-submissions/verified_20250110_blackboxai_agent_v1.1",
+          "resolved": 62.8,
+          "site": "https://www.blackbox.ai/",
+          "tags": [
+            "System: Attempts - 2+"
+          ],
+          "trajectory": "{id}/instance_{id}.log",
+          "trajs": "https://github.com/SWE-bench-submissions/verified_20250110_blackboxai_agent_v1.1",
+          "trajs_docent": false
+        },
+        {
           "agent": "SWE-agent",
           "agent_org": "SWE-agent",
           "checked": true,
@@ -126972,6 +127002,34 @@
           "trajectory": "{id}/{id}.json",
           "trajectory_format": "chat",
           "trajs": "https://github.com/SWE-bench-submissions/lite_20250901_entroPO_R2E_QwenCoder30BA3B_tts",
+          "trajs_docent": false
+        },
+        {
+          "agent": "Blackbox AI Agent",
+          "agent_org": null,
+          "checked": false,
+          "cost": null,
+          "date": "2024-12-20",
+          "folder": "20241220_blackboxai_agent_v1",
+          "instance_calls": null,
+          "instance_cost": null,
+          "logo": [
+            "img/logos/20241220_blackboxai_agent_v1.png"
+          ],
+          "logs": "https://github.com/SWE-bench-submissions/lite_20241220_blackboxai_agent_v1",
+          "model_display": "Undisclosed",
+          "model_org": null,
+          "model_release_date": null,
+          "name": "Blackbox AI Agent",
+          "os_model": false,
+          "os_system": false,
+          "reasoning_effort": null,
+          "repo": "https://github.com/SWE-bench-submissions/lite_20241220_blackboxai_agent_v1",
+          "resolved": 49.0,
+          "site": "https://www.blackbox.ai/",
+          "tags": [],
+          "trajectory": "{id}/instance_{id}.log",
+          "trajs": "https://github.com/SWE-bench-submissions/lite_20241220_blackboxai_agent_v1",
           "trajs_docent": false
         },
         {
