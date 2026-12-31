@@ -56,13 +56,17 @@
     <button id="lb-show-all" class="lb-button" type="button" style="display: none;"></button>
 </div>
 
-<p class="lb-caption">
-    <span><span class="model-tag model-tag-open"><i class="fa-solid fa-lock-open"></i></span> Open weights</span>
-    <span><span class="model-tag model-tag-verified"><i class="fa-solid fa-circle-check"></i></span> Checked by the SWE-bench team</span>
-    <span>% Resolved is the share of task instances solved</span>
-    <span><span class="model-tag model-tag-trajs"><i class="fa-solid fa-route"></i></span> Trajectories available</span>
-    <span>Click a row for its analysis</span>
-</p>
+<div class="lb-caption">
+    <div class="lb-caption-key">
+        <span><span class="model-tag model-tag-open"><i class="fa-solid fa-lock-open"></i></span> Open weights</span>
+        <span><span class="model-tag model-tag-verified"><i class="fa-solid fa-circle-check"></i></span> Checked by the SWE-bench team</span>
+        <span><span class="model-tag model-tag-trajs"><i class="fa-solid fa-route"></i></span> Trajectories available</span>
+    </div>
+    <div class="lb-caption-notes">
+        <span>% Resolved = share of task instances solved</span>
+        <span>Click a row for its analysis</span>
+    </div>
+</div>
 
 <script type="application/json" id="logo-aspects">{{ logo_aspects | tojson }}</script>
 <script type="application/json" id="leaderboard-data">
