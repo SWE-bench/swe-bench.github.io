@@ -124660,9 +124660,7 @@
           "folder": "20250205_dars_agent_claude_3.5_sonnet_deepseek_r1",
           "instance_calls": null,
           "instance_cost": null,
-          "logo": [
-            "img/logos/20250205_dars_agent_claude_3.5_sonnet_deepseek_r1.png"
-          ],
+          "logo": null,
           "logs": "https://github.com/SWE-bench-submissions/lite_20250205_dars_agent_claude_3.5_sonnet_deepseek_r1",
           "model_display": "Multiple",
           "model_org": "Anthropic",
