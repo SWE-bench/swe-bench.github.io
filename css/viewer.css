@@ -11,23 +11,20 @@
   padding: 1.5rem 0 3rem 0;
 }
 
-.viewer-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 1.25rem;
+/* Breadcrumb, matching the trajectory page */
+.viewer-crumbs {
+  margin-bottom: 1rem;
   font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
   color: var(--color-text-secondary);
-  text-decoration: none;
 }
 
-.viewer-back:hover {
+.viewer-crumbs a {
   color: var(--color-link);
 }
 
-.viewer-back i {
-  font-size: 0.8em;
+.viewer-crumb-sep {
+  opacity: 0.45;
+  margin: 0 2px;
 }
 
 /* Opened without a submission */
