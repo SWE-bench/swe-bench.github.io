@@ -166,8 +166,13 @@
                 <section class="viewer-section" id="sec-tasks" hidden>
                     <h3 class="viewer-section-title">Tasks <span class="viewer-section-hint">click one to open its trajectory</span></h3>
                     <div class="viewer-task-legend">
+                        <label class="viewer-task-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="v-task-search" placeholder="Find a task" aria-label="Find a task by instance ID" autocomplete="off">
+                        </label>
                         <span><i class="viewer-task-swatch is-pass"></i>Resolved</span>
                         <span><i class="viewer-task-swatch"></i>Not resolved</span>
+                        <span class="viewer-task-hover" id="v-task-hover" aria-live="polite"></span>
                     </div>
                     <div class="viewer-task-groups" id="v-task-grid"></div>
                 </section>

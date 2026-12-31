@@ -105,9 +105,42 @@ function renderTaskGrid(item, board, details) {
                 <div class="viewer-task-cells">${groups[repo].map(id => {
                     const ok = details[id] && details[id].resolved;
                     const href = `trace.html?${new URLSearchParams({ split: board, model: item.folder, task: id })}`;
-                    return `<a class="viewer-task${ok ? ' is-pass' : ''}" href="${viewerEscape(href)}" title="${viewerEscape(id)}: ${ok ? 'resolved' : 'not resolved'}"></a>`;
+                    return `<a class="viewer-task${ok ? ' is-pass' : ''}" href="${viewerEscape(href)}" data-id="${viewerEscape(id)}" aria-label="${viewerEscape(id)}: ${ok ? 'resolved' : 'not resolved'}"></a>`;
                 }).join('')}</div>
             </div>`).join('');
+}
+
+// Hover shows the task id at once; the search box dims every task that doesn't match.
+function bindTaskGrid(details) {
+    const grid = document.getElementById('v-task-grid');
+    const hover = document.getElementById('v-task-hover');
+    const input = document.getElementById('v-task-search');
+    const label = id => `${id} · ${details[id] && details[id].resolved ? 'resolved' : 'not resolved'}`;
+    grid.addEventListener('mouseover', e => {
+        const cell = e.target.closest('.viewer-task');
+        if (cell) hover.textContent = label(cell.dataset.id);
+    });
+    grid.addEventListener('mouseleave', () => { hover.textContent = ''; });
+    input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        let shown = [];
+        grid.querySelectorAll('.viewer-task-group').forEach(group => {
+            let any = false;
+            group.querySelectorAll('.viewer-task').forEach(cell => {
+                const hit = !q || cell.dataset.id.toLowerCase().includes(q);
+                cell.classList.toggle('is-dim', !hit);
+                if (hit) { any = true; if (q) shown.push(cell.dataset.id); }
+            });
+            group.classList.toggle('is-empty', Boolean(q) && !any);
+        });
+        hover.textContent = !q ? '' : shown.length === 1 ? label(shown[0]) : `${shown.length} matching`;
+    });
+    // Enter opens the task when the search narrows to one
+    input.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        const hits = grid.querySelectorAll('.viewer-task:not(.is-dim)');
+        if (input.value.trim() && hits.length === 1) window.location.href = hits[0].href;
+    });
 }
 
 function show(id, on = true) {
@@ -244,6 +277,7 @@ async function loadDetail(item, board) {
 
     if (hasTaskGrid) {
         renderTaskGrid(item, board, details);
+        bindTaskGrid(details);
         show('sec-tasks');
     }
 
